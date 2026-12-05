@@ -217,7 +217,7 @@ export function Enquiry() {
                       <option value="AI Integrated Digital Marketing And Graphic Design">
                         Full programme
                       </option>
-                      <option value="Not sure yet — help me choose">Not sure yet — help me choose</option>
+                      <option value="Not sure yet - help me choose">Not sure yet - help me choose</option>
                     </select>
                     {errors.course_interest && (
                       <p className="form-field__error" id="course-error">

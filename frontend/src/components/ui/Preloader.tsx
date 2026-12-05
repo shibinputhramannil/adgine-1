@@ -45,7 +45,7 @@ export function Preloader() {
   return (
     <div ref={overlayRef} className="preloader" role="status" aria-label="Loading Adgine Creators Academy">
       <div className="preloader__mark">
-        <img className="preloader-logo" src="/brand/logo-mark.webp" alt="" />
+        <img className="preloader-logo" src="/brand/logo-mark.webp" alt="" width="118" height="153" decoding="async" />
         <span className="preloader__wordmark">ADGINE</span>
       </div>
       <span ref={counterRef} className="preloader__counter">000</span>

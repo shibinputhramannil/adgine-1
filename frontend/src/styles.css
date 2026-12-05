@@ -809,14 +809,23 @@ button {
 }
 
 /* Gap story */
+.gap-story {
+  overflow: clip;
+}
+
+.gap-stage {
+  position: relative;
+}
+
 .gap-grid {
   display: grid;
-  grid-template-columns: 1fr 84px 1fr;
+  grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
 }
 
 .gap-card {
+  min-width: 0;
   padding: clamp(1.5rem, 3vw, 2.4rem);
   border-radius: 22px;
   border: 1px solid var(--line-light);
@@ -825,8 +834,7 @@ button {
 
 .gap-card--need {
   border-color: rgba(26, 130, 196, 0.32);
-  background:
-    linear-gradient(160deg, rgba(41, 192, 238, 0.12), rgba(255, 255, 255, 0.75));
+  background: linear-gradient(160deg, rgba(41, 192, 238, 0.12), rgba(255, 255, 255, 0.75));
 }
 
 .gap-card__tag {
@@ -893,6 +901,8 @@ button {
   position: relative;
   display: grid;
   place-items: center;
+  min-width: 0;
+  overflow: visible;
 }
 
 .gap-bridge::before {
@@ -906,18 +916,31 @@ button {
 
 .gap-bridge__badge {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(26, 130, 196, 0.22);
-  color: var(--blue);
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  text-align: center;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  -webkit-text-stroke: 1px var(--blue);
+  text-stroke: 1px var(--blue);
+}
+
+.gap-bridge__logo {
+  position: absolute;
+  z-index: 3;
+  width: clamp(74px, 7vw, 118px);
+  height: auto;
+  opacity: 0;
+  filter: drop-shadow(0 0 24px rgba(41, 192, 238, 0.6));
+  pointer-events: none;
 }
 
 .gap-note {
@@ -939,6 +962,10 @@ button {
   font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--indigo);
+}
+
+.gap-born__word {
+  display: inline-block;
 }
 
 /* Keycaps / about */
@@ -2708,7 +2735,8 @@ button {
   }
 
   .gap-bridge {
-    height: 56px;
+    min-height: 56px;
+    padding: 0.5rem 0;
   }
 
   .gap-bridge::before {
@@ -2721,7 +2749,27 @@ button {
   .gap-bridge__badge {
     width: 56px;
     height: 56px;
-    z-index: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(26, 130, 196, 0.22);
+    color: var(--blue);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: center;
+    writing-mode: horizontal-tb;
+    transform: none;
+    -webkit-text-stroke: 0;
+    text-stroke: 0;
+    white-space: normal;
+  }
+
+  .gap-bridge__logo {
+    display: none;
   }
 
   .cert-fan {
@@ -5644,57 +5692,17 @@ body.menu-open .assistant-widget { display: none; }
   .tool-brand__name { font-size: .74rem; }
 }
 
-/* Pinned Gap story: wide type, restrained movement, and a focused logo reveal. */
-.gap-story .gap-grid { position: relative; }
-.gap-story .gap-bridge { z-index: 2; }
-.gap-story .gap-bridge__badge {
-  width: max-content;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: transparent;
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 7vw, 6.8rem);
-  font-weight: 900;
-  letter-spacing: -.08em;
-  -webkit-text-stroke: 1px rgba(26, 130, 196, .58);
-  white-space: nowrap;
-}
-.gap-story .gap-bridge__logo {
-  position: absolute;
-  z-index: 3;
-  width: clamp(74px, 9vw, 118px);
-  height: auto;
-  opacity: 0;
-  filter: drop-shadow(0 0 24px rgba(41, 192, 238, .6));
-}
-.gap-story .gap-born__word { display: inline-block; }
-@media (max-width: 767px) {
-  .gap-story .gap-bridge__logo { display: none; }
-  .gap-story .gap-bridge__badge {
-    width: 66px;
-    height: 66px;
-    padding: .5rem;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(26, 130, 196, .22);
-    color: var(--blue);
-    font-family: var(--font-mono);
-    font-size: .58rem;
-    font-weight: 400;
-    letter-spacing: .08em;
-    -webkit-text-stroke: 0;
-    white-space: normal;
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .gap-story .gap-bridge__logo {
+    display: none !important;
   }
-}
-@media (prefers-reduced-motion: reduce) {
   .gap-story .gap-card,
   .gap-story .gap-bridge__badge,
-  .gap-story .gap-bridge__logo,
-  .gap-story .gap-born__word { transform: none !important; filter: none !important; }
-  .gap-story .gap-bridge__logo { display: none; }
+  .gap-story .gap-born__word {
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* How it works: overlapping sticky cards with outlined launch-step numerals. */

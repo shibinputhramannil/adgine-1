@@ -123,18 +123,25 @@ export interface EnquiryPayload {
   website: string
 }
 
+const ENQUIRY_TIMEOUT_MS = 20000
+const ENQUIRY_OFFLINE_MESSAGE =
+  'Our enquiry service is waking up or offline. Please try again in a minute.'
+
 export async function submitEnquiry(payload: EnquiryPayload) {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), ENQUIRY_TIMEOUT_MS)
   let response: Response
   try {
     response = await fetch(`${API_URL}/api/enquiries/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     })
   } catch {
-    throw new EnquiryError(
-      'We could not reach the enquiry service. Your details were not submitted. Please check your connection and try again.',
-    )
+    throw new EnquiryError(ENQUIRY_OFFLINE_MESSAGE)
+  } finally {
+    window.clearTimeout(timeout)
   }
 
   const result = (await response.json().catch(() => ({}))) as Record<string, unknown>

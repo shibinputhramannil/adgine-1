@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { academy } from '../../content/academy'
 import { ArrowRight } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
@@ -9,39 +10,76 @@ export function Gap() {
   const sectionRef = useRef<HTMLElement>(null)
 
   useGSAP(() => {
-    const media = gsap.matchMedia()
-    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-      const stage = sectionRef.current?.querySelector('.gap-stage')
-      const college = sectionRef.current?.querySelector('.gap-card--college')
-      const agency = sectionRef.current?.querySelector('.gap-card--need')
-      const badge = sectionRef.current?.querySelector('.gap-bridge__badge')
-      const logo = sectionRef.current?.querySelector('.gap-bridge__logo')
-      const words = sectionRef.current?.querySelectorAll('.gap-born__word')
-      if (!stage || !college || !agency || !badge || !logo || !words?.length) return
+    const stage = sectionRef.current?.querySelector<HTMLElement>('.gap-stage')
+    const college = sectionRef.current?.querySelector<HTMLElement>('.gap-card--college')
+    const agency = sectionRef.current?.querySelector<HTMLElement>('.gap-card--need')
+    const badge = sectionRef.current?.querySelector<HTMLElement>('.gap-bridge__badge')
+    const logo = sectionRef.current?.querySelector<HTMLElement>('.gap-bridge__logo')
+    const words = sectionRef.current?.querySelectorAll<HTMLElement>('.gap-born__word')
+    if (!stage || !college || !agency || !badge || !logo || !words?.length) return
 
+    const refresh = () => ScrollTrigger.refresh()
+    const fonts = document.fonts?.ready
+    if (fonts) fonts.then(refresh).catch(() => {})
+    if (document.readyState === 'complete') refresh()
+    else window.addEventListener('load', refresh, { once: true })
+
+    const media = gsap.matchMedia()
+    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.set(words, { autoAlpha: 0, y: 24 })
       const story = gsap.timeline({
         scrollTrigger: {
           trigger: stage,
-          start: 'center center',
-          end: '+=150%',
+          start: 'top 15%',
+          end: '+=120%',
           pin: true,
-          scrub: true,
+          scrub: 0.6,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       })
 
       story
-        .fromTo(college, { x: '-10vw', autoAlpha: 0.25 }, { x: 0, autoAlpha: 1, duration: 1, ease: 'none' }, 0)
-        .fromTo(agency, { x: '10vw', autoAlpha: 0.25 }, { x: 0, autoAlpha: 1, duration: 1, ease: 'none' }, 0)
-        .to(college, { filter: 'grayscale(1)', duration: 0.4 }, 0.35)
-        .to(agency, { boxShadow: '0 0 48px rgba(41, 192, 238, .32)', duration: 0.4 }, 0.35)
-        .to(badge, { autoAlpha: 0, scale: 0.8, duration: 0.28 }, 0.48)
-        .fromTo(logo, { y: -100, autoAlpha: 0, scale: 0.82 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.38, ease: 'power2.out' }, 0.52)
-        .fromTo(words, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.1, duration: 0.3, ease: 'power2.out' }, 0.72)
+        .fromTo(college, { x: '-6vw', autoAlpha: 0.5, scale: 0.96 }, { x: 0, autoAlpha: 1, scale: 1, duration: 0.45, ease: 'none' }, 0)
+        .fromTo(agency, { x: '6vw', autoAlpha: 0.5, scale: 0.96 }, { x: 0, autoAlpha: 1, scale: 1, duration: 0.45, ease: 'none' }, 0)
+        .to(college, { filter: 'grayscale(0.8)', duration: 0.2, ease: 'none' }, 0.28)
+        .to(agency, { boxShadow: '0 0 48px rgba(41, 192, 238, 0.32)', duration: 0.2, ease: 'none' }, 0.28)
+        .to(badge, { autoAlpha: 0, duration: 0.18, ease: 'none' }, 0.42)
+        .fromTo(logo, { y: -60, autoAlpha: 0, scale: 0.8 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.24, ease: 'power2.out' }, 0.5)
+        .to(words, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.2, ease: 'power2.out' }, 0.68)
 
-      return () => story.scrollTrigger?.kill()
+      return () => {
+        story.scrollTrigger?.kill()
+        story.kill()
+        gsap.set([college, agency, badge, logo, ...Array.from(words)], { clearProps: 'all' })
+      }
     })
-    return () => media.revert()
+
+    media.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
+      gsap.set([college, agency, ...Array.from(words)], { clearProps: 'all' })
+      const reveal = gsap.from([college, agency, ...Array.from(words)], {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power2.out',
+        once: true,
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top 85%',
+          once: true,
+        },
+      })
+      return () => {
+        reveal.scrollTrigger?.kill()
+        reveal.kill()
+      }
+    })
+
+    return () => {
+      window.removeEventListener('load', refresh)
+      media.revert()
+    }
   }, { scope: sectionRef })
 
   return (
@@ -66,46 +104,46 @@ export function Gap() {
         </div>
 
         <div className="gap-stage">
-        <div className="gap-grid">
-          <article className="gap-card gap-card--college">
-            <span className="gap-card__tag">What college teaches</span>
-            <h3>Theory, memorised.</h3>
-            <ul>
-              {academy.gap.college.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
+          <div className="gap-grid">
+            <article className="gap-card gap-card--college">
+              <span className="gap-card__tag">What college teaches</span>
+              <h3>Theory, memorised.</h3>
+              <ul>
+                {academy.gap.college.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
 
-          <div className="gap-bridge" aria-hidden="true">
-            <div className="gap-bridge__badge">THE GAP</div>
-            <img className="gap-bridge__logo" src="/brand/logo-mark.webp" alt="" />
+            <div className="gap-bridge" aria-hidden="true">
+              <div className="gap-bridge__badge">THE GAP</div>
+              <img className="gap-bridge__logo" src="/brand/logo-mark.webp" alt="" width="118" height="153" loading="lazy" />
+            </div>
+
+            <article className="gap-card gap-card--need">
+              <span className="gap-card__tag">What agencies need</span>
+              <h3>Impact, measured.</h3>
+              <ul>
+                {academy.gap.agency.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
           </div>
 
-          <article className="gap-card gap-card--need">
-            <span className="gap-card__tag">What agencies need</span>
-            <h3>Impact, measured.</h3>
-            <ul>
-              {academy.gap.agency.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
-        </div>
-
-        <div className="gap-note" data-reveal>
-          <p className="gap-born" aria-label="That’s when Adgine Academy was born.">
-            <span className="gap-born__word" aria-hidden="true">That’s</span>{' '}
-            <span className="gap-born__word" aria-hidden="true">when</span>{' '}
-            <span className="gap-born__word" aria-hidden="true">Adgine</span>{' '}
-            <span className="gap-born__word" aria-hidden="true">Academy</span>{' '}
-            <span className="gap-born__word" aria-hidden="true">was</span>{' '}
-            <span className="gap-born__word" aria-hidden="true">born.</span>
-          </p>
-          <a className="text-link" href="#about">
-            See how the programme works <ArrowRight size={15} />
-          </a>
-        </div>
+          <div className="gap-note">
+            <p className="gap-born" aria-label="That’s when Adgine Academy was born.">
+              <span className="gap-born__word" aria-hidden="true">That’s</span>{' '}
+              <span className="gap-born__word" aria-hidden="true">when</span>{' '}
+              <span className="gap-born__word" aria-hidden="true">Adgine</span>{' '}
+              <span className="gap-born__word" aria-hidden="true">Academy</span>{' '}
+              <span className="gap-born__word" aria-hidden="true">was</span>{' '}
+              <span className="gap-born__word" aria-hidden="true">born.</span>
+            </p>
+            <a className="text-link" href="#about">
+              See how the programme works <ArrowRight size={15} />
+            </a>
+          </div>
         </div>
       </div>
     </section>
