@@ -3902,7 +3902,7 @@ html.custom-cursor-active * { cursor: none !important; }
   margin-top: 0;
 }
 
-/* Curriculum Catalogue (Rootmedia-inspired structure + modern glass cards) */
+/* Curriculum Catalogue structure and glass cards */
 .catalogue-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -4770,19 +4770,6 @@ html.custom-cursor-active * { cursor: none !important; }
   background: rgba(9, 29, 51, .76);
   box-shadow: 0 12px 32px rgba(1, 8, 20, .22), inset 0 1px 0 rgba(255,255,255,.06);
 }
-.catalogue-scroll-progress {
-  position: absolute;
-  z-index: 2;
-  top: -1px;
-  left: .75rem;
-  right: .75rem;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #35dcff, #5c8bff 58%, #b285ff);
-  box-shadow: 0 0 12px rgba(57, 202, 255, .65);
-  transform-origin: left center;
-  pointer-events: none;
-}
 .catalogue-tab { padding: .56rem .8rem; font-size: .72rem; }
 .catalogue-results { padding: 0 .45rem; font-size: .62rem; }
 .catalogue-sort {
@@ -4851,7 +4838,6 @@ html.custom-cursor-active * { cursor: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .catalogue-card, .catalogue-tab, .catalogue-sort select { transition: none; }
   .catalogue-card { will-change: auto; }
-  .catalogue-scroll-progress { box-shadow: none; }
 }
 
 /* Mission Map catalogue view */
@@ -4884,6 +4870,11 @@ html.custom-cursor-active * { cursor: none !important; }
 
 @media (min-width: 701px) {
   .catalogue-toolbar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+}
+.catalogue-toolbar--map {
+  position: relative;
+  top: auto;
+  z-index: 1;
 }
 
 .mission-map {
@@ -4983,6 +4974,44 @@ html.custom-cursor-active * { cursor: none !important; }
   margin: 0;
   transform-origin: center center;
   will-change: transform, box-shadow;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transition: none;
+  text-align: left;
+}
+.mission-map__card::before,
+.mission-map__card::after { content: none; }
+.mission-map__card-inner {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 232px;
+  gap: .62rem;
+  padding: 1.1rem 1.15rem;
+  overflow: hidden;
+  border: 1px solid rgba(137, 205, 255, .15);
+  border-radius: 20px;
+  background:
+    radial-gradient(450px 180px at 100% 0%, rgba(41, 192, 238, .12), transparent 55%),
+    linear-gradient(145deg, rgba(15, 42, 72, .9), rgba(5, 18, 36, .92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.065), 0 16px 38px rgba(0,8,24,.18);
+  transition: transform .28s cubic-bezier(.16,1,.3,1), border-color .28s ease, box-shadow .28s ease;
+}
+.mission-map__card:hover .mission-map__card-inner,
+.mission-map__card:focus-visible .mission-map__card-inner {
+  transform: translateY(-6px);
+  border-color: rgba(71, 210, 255, .56);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 24px 54px rgba(0,8,24,.42), 0 0 30px rgba(41,192,238,.18);
+}
+.mission-map__card:focus-visible { outline: 2px solid rgba(76, 218, 255, .9); outline-offset: 4px; }
+.mission-map.is-static .mission-map__track {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 24px;
 }
 
 @media (max-width: 767px) {

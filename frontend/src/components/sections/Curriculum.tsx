@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion, useScroll } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -76,33 +76,18 @@ function CatalogueModuleCard({
   reduceMotion,
   mapMode = false,
   onSelect,
+  onMapFocus,
 }: {
   module: CourseModule
   index: number
   reduceMotion: boolean
   mapMode?: boolean
   onSelect: (module: CourseModule) => void
+  onMapFocus?: (index: number) => void
 }) {
   const Icon: LucideIcon = MODULE_ICONS[(module.order - 1) % MODULE_ICONS.length] ?? Compass
-
-  return (
-    <motion.button
-      layout
-      key={module.slug}
-      type="button"
-      className={`catalogue-card${mapMode ? ' mission-map__card' : ''}`}
-      data-cursor="Open"
-      onClick={() => onSelect(module)}
-      style={undefined}
-      initial={mapMode || reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96, rotateX: 5 }}
-      whileInView={mapMode || reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-      exit={mapMode || reduceMotion ? undefined : { opacity: 0, y: -14, scale: 0.97 }}
-      whileHover={reduceMotion ? undefined : { y: -6, scale: 1.008 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-      viewport={{ once: true, amount: 0.28 }}
-      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 135, damping: 22, delay: (index % 6) * 0.045, layout: { duration: 0.32 } }}
-      aria-label={`Open module ${module.order}: ${module.title}`}
-    >
+  const content = (
+    <>
       <div className="catalogue-card__top">
         <span className="catalogue-card__index">
           <span className="catalogue-card__number">{String(module.order).padStart(2, '0')}</span>
@@ -116,17 +101,53 @@ function CatalogueModuleCard({
         <span className="catalogue-card__count">{module.topics.length} {module.topics.length === 1 ? 'topic' : 'topics'}</span>
         <span className="catalogue-card__action">Explore syllabus <Plus size={14} /></span>
       </div>
+    </>
+  )
+
+  if (mapMode) {
+    return (
+      <button
+        type="button"
+        className="catalogue-card mission-map__card"
+        data-cursor="Open"
+        onClick={() => onSelect(module)}
+        onFocus={() => onMapFocus?.(index)}
+        aria-label={`Open module ${module.order}: ${module.title}`}
+      >
+        <span className="mission-map__card-inner">{content}</span>
+      </button>
+    )
+  }
+
+  return (
+    <motion.button
+      layout
+      key={module.slug}
+      type="button"
+      className="catalogue-card"
+      data-cursor="Open"
+      onClick={() => onSelect(module)}
+      initial={reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96, rotateX: 5 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: -14, scale: 0.97 }}
+      whileHover={reduceMotion ? undefined : { y: -6, scale: 1.008 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+      viewport={{ once: true, amount: 0.28 }}
+      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 135, damping: 22, delay: (index % 6) * 0.045, layout: { duration: 0.32 } }}
+      aria-label={`Open module ${module.order}: ${module.title}`}
+    >
+      {content}
     </motion.button>
   )
 }
 
 export function Curriculum() {
   const { data: apiModules } = useModules()
-  const modules = apiModules && apiModules.length > 0
+  const modules = useMemo(() => apiModules && apiModules.length > 0
     ? apiModules.map((module) => module.summary.toLowerCase().includes('brochure') || module.summary.toLowerCase().includes('client confirmation')
       ? { ...module, summary: fallbackModules.find((fallback) => fallback.order === module.order)?.summary ?? module.summary }
       : module)
-    : fallbackModules
+    : fallbackModules, [apiModules])
   const reduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
@@ -134,7 +155,7 @@ export function Curriculum() {
   const mapTrackRef = useRef<HTMLDivElement>(null)
   const mapProgressRef = useRef<HTMLSpanElement>(null)
   const mapStageRef = useRef<HTMLSpanElement>(null)
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
+  const mapTriggerRef = useRef<ScrollTrigger | null>(null)
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('all')
   const [sortBy, setSortBy] = useState<SortKey>('course')
   const [compactLayout, setCompactLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
@@ -210,10 +231,21 @@ export function Curriculum() {
 
     const padding = Math.max(0, window.innerWidth - viewport.clientWidth)
     const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + padding)
+    const distance = getDistance()
+    const shouldPin = distance > 50
+    map.classList.toggle('is-static', !shouldPin)
+    if (!shouldPin) {
+      mapTriggerRef.current = null
+      gsap.set(track, { x: 0 })
+      refreshRail(0)
+      return
+    }
+
     const horizontal = gsap.to(track, {
       x: () => -getDistance(),
       ease: 'none',
       scrollTrigger: {
+        id: 'curriculum-mission-map',
         trigger: map,
         pin: true,
         scrub: true,
@@ -224,10 +256,23 @@ export function Curriculum() {
         onRefresh: (self) => refreshRail(self.progress),
       },
     })
+    mapTriggerRef.current = horizontal.scrollTrigger ?? null
 
     refreshRail(0)
-    return () => horizontal.kill()
+    return () => {
+      mapTriggerRef.current = null
+      horizontal.kill()
+      map.classList.remove('is-static')
+    }
   }, { scope: mapRef, dependencies: [catalogueView, compactLayout, reduceMotion, filteredModules.length] })
+
+  const focusMapCard = (index: number) => {
+    const trigger = mapTriggerRef.current
+    if (!trigger || filteredModules.length < 2) return
+    const progress = index / (filteredModules.length - 1)
+    const top = trigger.start + (trigger.end - trigger.start) * progress
+    window.scrollTo({ top, behavior: 'smooth' })
+  }
 
   useEffect(() => {
     if (!selected) return
@@ -277,8 +322,7 @@ export function Curriculum() {
           </div>
         </div>
 
-        <div className="catalogue-toolbar" data-reveal>
-          <motion.span className="catalogue-scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+        <div className={`catalogue-toolbar${catalogueView === 'map' && !reduceMotion && !compactLayout ? ' catalogue-toolbar--map' : ''}`} data-reveal>
           <div className="catalogue-view-toggle" role="group" aria-label="Catalogue view">
             <button
               type="button"
@@ -342,6 +386,7 @@ export function Curriculum() {
                     mapMode
                     reduceMotion={false}
                     onSelect={setSelected}
+                    onMapFocus={focusMapCard}
                   />
                 ))}
               </div>
