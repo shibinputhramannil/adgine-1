@@ -35,17 +35,23 @@ export function Footer() {
   useGSAP(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (!wordRef.current) return
-      gsap.to(wordRef.current, {
-        backgroundSize: '100% 100%',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wordRef.current,
-          start: 'top 94%',
-          end: 'bottom 55%',
-          scrub: true,
+      const word = wordRef.current
+      if (!word) return
+      gsap.fromTo(
+        word,
+        { backgroundSize: '250% 100%, 0% 100%', y: 40, autoAlpha: 0.4 },
+        {
+          backgroundSize: '250% 100%, 100% 100%',
+          y: 0,
+          autoAlpha: 1,
+          duration: 1.6,
+          ease: 'power3.inOut',
+          scrollTrigger: { trigger: word, start: 'top bottom', once: true },
+          onComplete: () => {
+            word.classList.add('is-live')
+          },
         },
-      })
+      )
     })
     return () => media.revert()
   }, { scope: footerRef })

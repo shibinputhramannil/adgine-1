@@ -2519,7 +2519,15 @@ button {
   color: transparent;
   -webkit-text-stroke: 1px rgba(245, 248, 252, 0.14);
   user-select: none;
+  background-image: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%), var(--grad);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 150% 0, left center;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
+.footer__word.is-live { animation: wordShine 4.5s ease-in-out infinite; }
+@keyframes wordShine { 0% { background-position: 150% 0, left center; } 60%, 100% { background-position: -50% 0, left center; } }
 
 /* 404 */
 .not-found {
@@ -3052,15 +3060,7 @@ html.custom-cursor-active * { cursor: none !important; }
 .career-orbit__center h3 { margin: 0; color: #f5f8fc; font: 700 .95rem/1.25 var(--font-display); }
 .career-orbit__center p { margin: .4rem 0 0; color: rgba(223,239,252,.68); font-size: .73rem; line-height: 1.5; }
 
-/* Scroll-driven fill keeps the Footer word legible as an outline before it enters view. */
-.footer__word {
-  background-image: var(--grad);
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-}
+/* Footer wordmark: fully coloured by default; JS adds reveal + living shine. */
 
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .career-orbit { display: none; }
@@ -3069,7 +3069,7 @@ html.custom-cursor-active * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .career-orbit__pill { transition: none; }
-  .footer__word { background-size: 0% 100%; }
+  .footer__word { background-size: 250% 100%, 100% 100%; animation: none !important; }
 }
 
 
