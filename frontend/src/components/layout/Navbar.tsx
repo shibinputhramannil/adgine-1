@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Close, Menu } from '../ui/Icon'
+
+const links = [
+  { href: '#overview', label: 'Overview' },
+  { href: '#curriculum', label: 'Curriculum' },
+  { href: '#simulator', label: 'Simulator' },
+  { href: '#ai-lab', label: 'AI Lab' },
+  { href: '#mentor', label: 'Mentor' },
+  { href: '#faq', label: 'FAQ' },
+]
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.classList.remove('menu-open')
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const close = () => setOpen(false)
+
+  return (
+    <>
+      <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+        <div className="container nav__inner">
+          <a className="brand brand--glass" href="#top" aria-label="Adgine Creators Academy — back to top">
+            <img src="/brand/logo.png" alt="Adgine Creators Academy" width={968} height={383} />
+          </a>
+
+          <nav className="nav__links" aria-label="Primary">
+            {links.map((link) => (
+              <a key={link.href} className="nav__link" href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <a className="btn btn--primary btn--sm nav__cta" href="#enquire">
+            Enquire
+            <span className="btn__icon" aria-hidden="true">
+              <ArrowUpRight size={15} />
+            </span>
+          </a>
+
+          <button
+            className="nav__toggle"
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <Close size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </header>
+
+      <div
+        id="mobile-menu"
+        className={`mobile-menu ${open ? 'mobile-menu--open' : ''}`}
+        aria-hidden={!open}
+      >
+        <nav className="mobile-menu__links" aria-label="Mobile">
+          {links.map((link) => (
+            <a key={link.href} className="mobile-menu__link" href={link.href} onClick={close} tabIndex={open ? 0 : -1}>
+              {link.label}
+              <ArrowUpRight size={20} />
+            </a>
+          ))}
+        </nav>
+        <div className="mobile-menu__foot">
+          <a className="btn btn--primary" href="#enquire" onClick={close} tabIndex={open ? 0 : -1}>
+            Book a counselling call
+            <span className="btn__icon" aria-hidden="true">
+              <ArrowUpRight size={16} />
+            </span>
+          </a>
+          <p className="mobile-menu__note">
+            Start building practical skills for your next opportunity.
+          </p>
+        </div>
+      </div>
+    </>
+  )
+}
