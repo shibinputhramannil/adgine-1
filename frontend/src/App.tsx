@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { Link, Route, Routes } from 'react-router-dom'
-import Lenis from 'lenis'
 import { Footer } from './components/layout/Footer'
 import { Navbar } from './components/layout/Navbar'
 import { About } from './components/sections/About'
@@ -23,6 +22,7 @@ import { AssistantWidget } from './components/ui/AssistantWidget'
 import { ScrollProgressBar } from './components/ui/MotionBits'
 import { academy } from './content/academy'
 import { useRevealObserver } from './hooks/useMotion'
+import { setupLenisScroll } from './lib/anim/setup'
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -62,39 +62,7 @@ function Home() {
   useRevealObserver()
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    })
-
-    let rafId = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
-
-    const onAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
-      if (!target) return
-      const hash = target.getAttribute('href')
-      if (!hash || hash === '#') return
-      const el = document.querySelector(hash)
-      if (!el) return
-      e.preventDefault()
-      lenis.scrollTo(el as HTMLElement, { offset: -84 })
-    }
-
-    document.addEventListener('click', onAnchorClick)
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      document.removeEventListener('click', onAnchorClick)
-      lenis.destroy()
-    }
+    return setupLenisScroll()
   }, [])
 
   return (

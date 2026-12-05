@@ -1,10 +1,50 @@
+import { useRef } from 'react'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 import { academy } from '../../content/academy'
 import { ArrowRight } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
 
 export function Gap() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useGSAP(() => {
+    const media = gsap.matchMedia()
+    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      const college = sectionRef.current?.querySelector('.gap-card--college')
+      const agency = sectionRef.current?.querySelector('.gap-card--need')
+      const badge = sectionRef.current?.querySelector('.gap-bridge__badge')
+      const logo = sectionRef.current?.querySelector('.gap-bridge__logo')
+      const words = sectionRef.current?.querySelectorAll('.gap-born__word')
+      if (!college || !agency || !badge || !logo || !words?.length) return
+
+      const story = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: '+=150%',
+          pin: true,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      })
+
+      story
+        .fromTo(college, { x: '-25vw' }, { x: 0, duration: 1, ease: 'none' }, 0)
+        .fromTo(agency, { x: '25vw' }, { x: 0, duration: 1, ease: 'none' }, 0)
+        .to(college, { filter: 'grayscale(1)', duration: 0.4 }, 0.35)
+        .to(agency, { boxShadow: '0 0 48px rgba(41, 192, 238, .32)', duration: 0.4 }, 0.35)
+        .to(badge, { autoAlpha: 0, scale: 0.8, duration: 0.28 }, 0.48)
+        .fromTo(logo, { y: -100, autoAlpha: 0, scale: 0.82 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.38, ease: 'power2.out' }, 0.52)
+        .fromTo(words, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.1, duration: 0.3, ease: 'power2.out' }, 0.72)
+
+      return () => story.scrollTrigger?.kill()
+    })
+    return () => media.revert()
+  }, { scope: sectionRef })
+
   return (
-    <section className="section section--light" id="overview">
+    <section ref={sectionRef} className="section section--light gap-story" id="overview">
       <div className="container">
         <div className="section-head">
           <div data-reveal>
@@ -25,7 +65,7 @@ export function Gap() {
         </div>
 
         <div className="gap-grid">
-          <article className="gap-card" data-reveal="left">
+          <article className="gap-card gap-card--college" data-reveal="left">
             <span className="gap-card__tag">What college teaches</span>
             <h3>Theory, memorised.</h3>
             <ul>
@@ -37,6 +77,7 @@ export function Gap() {
 
           <div className="gap-bridge" aria-hidden="true">
             <div className="gap-bridge__badge">THE GAP</div>
+            <img className="gap-bridge__logo" src="/brand/logo.png" alt="" />
           </div>
 
           <article className="gap-card gap-card--need" data-reveal="right">
@@ -51,7 +92,14 @@ export function Gap() {
         </div>
 
         <div className="gap-note" data-reveal>
-          <p>That’s when Adgine Academy was born.</p>
+          <p className="gap-born" aria-label="That’s when Adgine Academy was born.">
+            <span className="gap-born__word" aria-hidden="true">That’s</span>{' '}
+            <span className="gap-born__word" aria-hidden="true">when</span>{' '}
+            <span className="gap-born__word" aria-hidden="true">Adgine</span>{' '}
+            <span className="gap-born__word" aria-hidden="true">Academy</span>{' '}
+            <span className="gap-born__word" aria-hidden="true">was</span>{' '}
+            <span className="gap-born__word" aria-hidden="true">born.</span>
+          </p>
           <a className="text-link" href="#about">
             See how the programme works <ArrowRight size={15} />
           </a>

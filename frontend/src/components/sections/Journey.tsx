@@ -1,11 +1,42 @@
 import type { CSSProperties } from 'react'
+import { useRef } from 'react'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { academy } from '../../content/academy'
 import { ArrowUpRight, Compass, Graduation, Layers, Rocket } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
 
 const icons = [Compass, Graduation, Layers, Rocket]
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 export function Journey() {
+  const stackRef = useRef<HTMLDivElement>(null)
+
+  useGSAP(() => {
+    const media = gsap.matchMedia()
+    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      const cards = gsap.utils.toArray<HTMLElement>('.journey-card', stackRef.current)
+      cards.slice(0, -1).forEach((card, index) => {
+        const next = cards[index + 1]
+        gsap.to(card, {
+          scale: 0.92,
+          opacity: 0.6,
+          transformOrigin: 'center top',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: next,
+            start: 'top 85%',
+            end: () => `top ${100 + index * 24}px`,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+      })
+    })
+    return () => media.revert()
+  }, { scope: stackRef })
+
   return (
     <section className="section section--light">
       <div className="container">
@@ -23,7 +54,7 @@ export function Journey() {
           </div>
         </div>
 
-        <div className="journey-stack">
+        <div ref={stackRef} className="journey-stack">
           {academy.journey.map((step, index) => {
             const Icon = icons[index] ?? Rocket
             return (

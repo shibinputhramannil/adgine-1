@@ -1,5 +1,6 @@
-import { useId, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Bot, Cpu, Sparkles, TrendingUp } from 'lucide-react'
+import gsap from 'gsap'
 import { simulateCampaign, type AdPlatform, type CampaignGoal } from '../../lib/simulator'
 import { ArrowUpRight } from '../ui/Icon'
 import { GoogleAdsIcon, MetaAdsIcon } from '../ui/BrandIcons'
@@ -27,17 +28,90 @@ export function Simulator() {
     () => simulateCampaign({ goal, platform, budget, audience, aiOptimized }),
     [goal, platform, budget, audience, aiOptimized],
   )
+  const [displayMetrics, setDisplayMetrics] = useState(metrics)
+  const displayMetricsRef = useRef(metrics)
+  const metricTweenRef = useRef<gsap.core.Timeline | null>(null)
+
+  useEffect(() => {
+    metricTweenRef.current?.kill()
+    const from = displayMetricsRef.current
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) {
+      displayMetricsRef.current = metrics
+      setDisplayMetrics(metrics)
+      return
+    }
+
+    const values = {
+      reach: from.reach,
+      clicks: from.clicks,
+      ctr: from.ctr,
+      cpc: from.cpc,
+      leads: from.leads,
+      confidenceLow: from.confidenceLow,
+      confidenceHigh: from.confidenceHigh,
+      roas: from.roas,
+      frequency: from.frequency,
+      efficiencyScore: from.efficiencyScore,
+      saturationPct: from.saturationPct,
+    }
+    const curve = metrics.curvePoints.map((value, index) => ({ value: from.curvePoints[index] ?? value }))
+    const timeline = gsap.timeline({
+      onUpdate: () => {
+        const next = {
+          ...metrics,
+          reach: Math.round(values.reach),
+          clicks: Math.round(values.clicks),
+          ctr: values.ctr,
+          cpc: values.cpc,
+          leads: Math.round(values.leads),
+          confidenceLow: Math.round(values.confidenceLow),
+          confidenceHigh: Math.round(values.confidenceHigh),
+          roas: values.roas,
+          frequency: values.frequency,
+          efficiencyScore: Math.round(values.efficiencyScore),
+          saturationPct: Math.round(values.saturationPct),
+          curvePoints: curve.map((point) => point.value),
+        }
+        displayMetricsRef.current = next
+        setDisplayMetrics(next)
+      },
+    })
+
+    timeline.to(values, {
+      reach: metrics.reach,
+      clicks: metrics.clicks,
+      ctr: metrics.ctr,
+      cpc: metrics.cpc,
+      leads: metrics.leads,
+      confidenceLow: metrics.confidenceLow,
+      confidenceHigh: metrics.confidenceHigh,
+      roas: metrics.roas,
+      frequency: metrics.frequency,
+      efficiencyScore: metrics.efficiencyScore,
+      saturationPct: metrics.saturationPct,
+      duration: 0.5,
+      ease: 'power2.out',
+    }, 0)
+    curve.forEach((point, index) => {
+      timeline.to(point, { value: metrics.curvePoints[index], duration: 0.5, ease: 'power2.out' }, 0)
+    })
+    metricTweenRef.current = timeline
+    return () => {
+      timeline.kill()
+    }
+  }, [metrics])
 
   const sparkPath = useMemo(() => {
     const width = 360
     const height = 84
-    const points = metrics.curvePoints.map((val, index) => [
-      index * (width / (metrics.curvePoints.length - 1)),
+    const points = displayMetrics.curvePoints.map((val, index) => [
+      index * (width / (displayMetrics.curvePoints.length - 1)),
       height - val * height,
     ] as const)
     const line = points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
     return { line, area: `${line} L${width},${height} L0,${height} Z` }
-  }, [metrics.curvePoints])
+  }, [displayMetrics.curvePoints])
 
   const budgetPct = ((budget - 10000) / (250000 - 10000)) * 100
   const audiencePct = ((audience - 50000) / (2000000 - 50000)) * 100
@@ -167,36 +241,36 @@ export function Simulator() {
                 {platform.toUpperCase()} · {goal.toUpperCase()} · {aiOptimized ? 'AI OPTIMIZED' : 'MANUAL'}
               </span>
               <span className="efficiency-pill">
-                <TrendingUp size={13} /> Efficiency {metrics.efficiencyScore}/100
+                <TrendingUp size={13} /> Efficiency {displayMetrics.efficiencyScore}/100
               </span>
             </div>
 
             <div className="metric-grid">
               <div className="metric">
-                <span className="metric__value">{compact.format(metrics.reach)}</span>
+                <span className="metric__value">{compact.format(displayMetrics.reach)}</span>
                 <span className="metric__label">Est. Reach</span>
               </div>
               <div className="metric">
-                <span className="metric__value">{compact.format(metrics.clicks)}</span>
+                <span className="metric__value">{compact.format(displayMetrics.clicks)}</span>
                 <span className="metric__label">Clicks</span>
               </div>
               <div className="metric">
-                <span className="metric__value">{metrics.ctr.toFixed(2)}%</span>
+                <span className="metric__value">{displayMetrics.ctr.toFixed(2)}%</span>
                 <span className="metric__label">CTR</span>
               </div>
               <div className="metric">
-                <span className="metric__value">{inr.format(metrics.cpc)}</span>
+                <span className="metric__value">{inr.format(displayMetrics.cpc)}</span>
                 <span className="metric__label">Est. CPC</span>
               </div>
               <div className="metric">
-                <span className="metric__value">{metrics.leads}</span>
+                <span className="metric__value">{displayMetrics.leads}</span>
                 <span className="metric__label">
-                  {goal === 'Sales' ? 'Conversions' : 'Leads'} ({metrics.confidenceLow}–{metrics.confidenceHigh})
+                  {goal === 'Sales' ? 'Conversions' : 'Leads'} ({displayMetrics.confidenceLow}–{displayMetrics.confidenceHigh})
                 </span>
               </div>
               <div className="metric">
-                <span className="metric__value">{metrics.roas > 0 ? `${metrics.roas}x` : `${metrics.frequency}x`}</span>
-                <span className="metric__label">{metrics.roas > 0 ? 'Est. ROAS' : 'Frequency'}</span>
+                <span className="metric__value">{displayMetrics.roas > 0 ? `${displayMetrics.roas.toFixed(2)}x` : `${displayMetrics.frequency.toFixed(2)}x`}</span>
+                <span className="metric__label">{displayMetrics.roas > 0 ? 'Est. ROAS' : 'Frequency'}</span>
               </div>
             </div>
             <p className="sim-panel__label">Demo — numbers are illustrative.</p>
@@ -204,7 +278,7 @@ export function Simulator() {
             <div className="sim-chart">
               <div className="sim-chart__head">
                 <span>14-day AI learning &amp; delivery curve</span>
-                <span>Saturation {metrics.saturationPct}% · Freq {metrics.frequency}x</span>
+                <span>Saturation {displayMetrics.saturationPct}% · Freq {displayMetrics.frequency.toFixed(2)}x</span>
               </div>
               <svg viewBox="0 0 360 84" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
@@ -220,7 +294,7 @@ export function Simulator() {
 
             <div className="sim-insight">
               <Bot size={16} aria-hidden="true" />
-              <p>{metrics.aiInsight}</p>
+              <p>{displayMetrics.aiInsight}</p>
             </div>
 
             <div className="sim-panel__foot">

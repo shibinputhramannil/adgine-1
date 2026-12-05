@@ -24,7 +24,18 @@ export function Certifications() {
 
         <div className="cert-fan">
           {academy.certifications.map((cert, index) => (
-            <article className="cert-card" key={cert.title}>
+            <article
+              className="cert-card"
+              key={cert.title}
+              tabIndex={0}
+              onPointerMove={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect()
+                const x = ((event.clientX - bounds.left) / bounds.width) * 100
+                const y = ((event.clientY - bounds.top) / bounds.height) * 100
+                event.currentTarget.style.setProperty('--mx', `${x}%`)
+                event.currentTarget.style.setProperty('--my', `${y}%`)
+              }}
+            >
               <div className="cert-card__mark" aria-hidden="true">
                 <span className="cert-card__ribbon cert-card__ribbon--left" />
                 <span className="cert-card__ribbon cert-card__ribbon--right" />
