@@ -5,7 +5,7 @@ import gsap from 'gsap'
 gsap.registerPlugin(useGSAP)
 
 function canShowPreloader() {
-  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 900px)').matches) return false
   try {
     if (window.sessionStorage.getItem('adgine-launch-seen') === '1') return false
     window.sessionStorage.setItem('adgine-launch-seen', '1')
@@ -45,7 +45,7 @@ export function Preloader() {
   return (
     <div ref={overlayRef} className="preloader" role="status" aria-label="Loading Adgine Creators Academy">
       <div className="preloader__mark">
-        <img className="preloader-logo" src="/brand/logo-mark.png" alt="" />
+        <img className="preloader-logo" src="/brand/logo-mark.webp" alt="" />
         <span className="preloader__wordmark">ADGINE</span>
       </div>
       <span ref={counterRef} className="preloader__counter">000</span>

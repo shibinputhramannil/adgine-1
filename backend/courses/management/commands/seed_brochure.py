@@ -172,7 +172,13 @@ MODULES = [
 class Command(BaseCommand):
     help = 'Seed course modules and site content from the brochure. Module 11 topics are suggestions requiring client confirmation.'
 
+    def add_arguments(self, parser):
+        parser.add_argument('--force', action='store_true', help='Re-seed even if content exists.')
+
     def handle(self, *args, **options):
+        if Module.objects.exists() and not options.get('force'):
+            self.stdout.write('Content already seeded, skipping (use --force to re-seed).')
+            return
         for order, (title, summary, topics) in enumerate(MODULES, start=1):
             module, _ = Module.objects.update_or_create(
                 order=order,

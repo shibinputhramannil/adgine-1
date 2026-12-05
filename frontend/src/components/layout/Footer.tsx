@@ -56,7 +56,7 @@ export function Footer() {
         <div className="footer__top">
           <div className="footer__brand-col">
             <a className="footer__brand brand--glass" href="#top" aria-label="Adgine Creators Academy — back to top">
-              <img src="/brand/logo-footer.png" alt="Adgine Creators Academy" width={3648} height={1344} loading="lazy" />
+              <img src="/brand/logo-footer.webp" alt="Adgine Creators Academy" width={1100} height={405} loading="lazy" />
             </a>
             <p className="footer__blurb">
               AI Integrated Digital Marketing &amp; Graphic Design, built on real agency experience in Kerala.

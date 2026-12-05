@@ -40,7 +40,7 @@ export function Navbar() {
       <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
         <div className="container nav__inner">
           <a className="brand brand--glass" href="#top" aria-label="Adgine Creators Academy — back to top">
-            <img src="/brand/logo.png" alt="Adgine Creators Academy" width={968} height={383} />
+            <img src="/brand/logo-nav.webp" alt="Adgine Creators Academy" width={480} height={177} />
           </a>
 
           <nav className="nav__links" aria-label="Primary">
