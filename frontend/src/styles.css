@@ -4840,7 +4840,7 @@ html.custom-cursor-active * { cursor: none !important; }
   .catalogue-card { will-change: auto; }
 }
 
-/* Mission Map catalogue view */
+/* Curriculum carousel and view toggle */
 .catalogue-view-toggle {
   display: inline-flex;
   align-items: center;
@@ -4868,160 +4868,87 @@ html.custom-cursor-active * { cursor: none !important; }
 }
 .catalogue-view-toggle__button:disabled { cursor: default; opacity: .5; }
 
-@media (min-width: 701px) {
-  .catalogue-toolbar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-}
-.catalogue-toolbar--map {
+.course-carousel {
+  --module-accent: #29c0ee;
   position: relative;
-  top: auto;
-  z-index: 1;
-}
-
-.mission-map {
-  position: relative;
-  min-height: min(67vh, 570px);
-  padding-top: .4rem;
-}
-.mission-map[data-reveal] {
-  opacity: 1 !important;
-  filter: none !important;
-  transform: none !important;
-}
-.mission-map__rail {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 28px;
-  margin: 0 .2rem .8rem;
-  color: rgba(189, 229, 255, .72);
-  font: 600 .64rem var(--font-mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.mission-map__rail::before,
-.mission-map__rail-fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 999px;
-}
-.mission-map__rail::before {
-  content: '';
-  background: rgba(117, 190, 227, .16);
-}
-.mission-map__rail-fill {
-  right: auto;
   width: 100%;
-  background: linear-gradient(90deg, #2dd7ff, #617cff 62%, #b486ff);
-  box-shadow: 0 0 14px rgba(41, 192, 238, .78);
-  transform: scaleX(0);
-  transform-origin: left center;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.mission-map__stage { margin-left: auto; }
-.mission-map__viewport {
+.course-carousel[data-reveal] { opacity: 1 !important; filter: none !important; transform: none !important; }
+.course-carousel__viewport {
   position: relative;
-  height: min(59vh, 480px);
   overflow: hidden;
-  border: 1px solid rgba(89, 194, 255, .2);
-  border-radius: 24px;
-  background: linear-gradient(145deg, rgba(15, 46, 73, .72), rgba(4, 18, 36, .84));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 70px rgba(0, 7, 23, .22);
-  isolation: isolate;
+  padding: 20px 0 28px;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
-.mission-map__viewport::after {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(4, 18, 36, .92), transparent 12%, transparent 88%, rgba(4, 18, 36, .92));
-}
-.mission-map__track {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: clamp(1rem, 2.2vw, 2rem);
-  width: max-content;
-  height: 100%;
-  padding: 0 max(24px, calc(50% - 190px));
-  will-change: transform;
-}
-.mission-map__route {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  border-top: 2px dashed rgba(65, 215, 255, .68);
-  filter: drop-shadow(0 0 8px rgba(41, 192, 238, .72));
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.mission-map__card {
-  display: flex;
-  flex: 0 0 380px;
-  width: 380px;
-  flex-shrink: 0;
-  min-height: 232px;
-  height: auto;
-  align-self: center;
-  margin: 0;
-  transform-origin: center center;
-  will-change: transform, box-shadow;
-  padding: 0;
-  overflow: visible;
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  transition: none;
-  text-align: left;
-}
-.mission-map__card::before,
-.mission-map__card::after { content: none; }
-.mission-map__card-inner {
+.course-carousel__viewport:active { cursor: grabbing; }
+.course-carousel__viewport.is-reduced-motion,
+.course-carousel.is-static .course-carousel__viewport { overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: rgba(63, 198, 241, .42) transparent; }
+.course-carousel__viewport.is-reduced-motion .course-carousel__card,
+.course-carousel.is-static .course-carousel__card { scroll-snap-align: center; }
+.course-carousel__track { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 24px; width: max-content; padding: 0 24px; will-change: transform; }
+.course-carousel.is-static .course-carousel__track { margin-inline: auto; }
+.course-carousel__card {
+  --module-accent: #29c0ee;
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 0 0 clamp(300px, 30vw, 420px);
   flex-direction: column;
-  min-height: 232px;
-  gap: .62rem;
-  padding: 1.1rem 1.15rem;
+  width: clamp(300px, 30vw, 420px);
+  height: 520px;
+  min-height: 520px;
+  gap: 0;
+  padding: 1.6rem 1.65rem 1.35rem;
   overflow: hidden;
-  border: 1px solid rgba(137, 205, 255, .15);
-  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--module-accent), transparent 76%);
+  border-radius: 24px;
   background:
-    radial-gradient(450px 180px at 100% 0%, rgba(41, 192, 238, .12), transparent 55%),
-    linear-gradient(145deg, rgba(15, 42, 72, .9), rgba(5, 18, 36, .92));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.065), 0 16px 38px rgba(0,8,24,.18);
-  transition: transform .28s cubic-bezier(.16,1,.3,1), border-color .28s ease, box-shadow .28s ease;
+    radial-gradient(360px 250px at 100% 0%, color-mix(in srgb, var(--module-accent), transparent 86%), transparent 72%),
+    linear-gradient(145deg, rgba(15, 42, 72, .94), rgba(5, 18, 36, .96));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 48px rgba(0,8,24,.22);
+  color: #f3f8ff;
+  text-align: left;
+  transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .35s ease, box-shadow .35s ease;
+  scroll-snap-align: start;
 }
-.mission-map__card:hover .mission-map__card-inner,
-.mission-map__card:focus-visible .mission-map__card-inner {
-  transform: translateY(-6px);
-  border-color: rgba(71, 210, 255, .56);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 24px 54px rgba(0,8,24,.42), 0 0 30px rgba(41,192,238,.18);
-}
-.mission-map__card:focus-visible { outline: 2px solid rgba(76, 218, 255, .9); outline-offset: 4px; }
-.mission-map.is-static .mission-map__track {
-  width: 100%;
-  justify-content: center;
-  padding-inline: 24px;
-}
+.course-carousel__card[data-category="strategy"] { --module-accent: #35d7f5; }
+.course-carousel__card[data-category="design-web"] { --module-accent: #ff6eb6; }
+.course-carousel__card[data-category="seo-social"] { --module-accent: #5fe0a0; }
+.course-carousel__card[data-category="paid-analytics"] { --module-accent: #ffc45b; }
+.course-carousel__card[data-category="ai-auto"] { --module-accent: #b28cff; }
+.course-carousel__card::before { content: ''; position: absolute; top: -100px; right: -100px; width: 250px; height: 250px; border-radius: 50%; background: var(--module-accent); opacity: .11; filter: blur(58px); pointer-events: none; }
+.course-carousel__card::after { content: ''; position: absolute; inset: 0 22% auto 0; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--module-accent), white 12%), transparent); opacity: .72; pointer-events: none; }
+.course-carousel__card:hover,
+.course-carousel__card:focus-visible { z-index: 1; transform: translateY(-8px); border-color: color-mix(in srgb, var(--module-accent), white 8%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 28px 60px rgba(0,8,24,.42), 0 0 32px color-mix(in srgb, var(--module-accent), transparent 70%); outline: none; }
+.course-carousel__card:focus-visible { outline: 2px solid color-mix(in srgb, var(--module-accent), white 10%); outline-offset: 4px; }
+.course-carousel__card .catalogue-card__top { align-items: flex-start; }
+.course-carousel__card .catalogue-card__index { display: block; }
+.course-carousel__card .catalogue-card__number { display: block; color: transparent; font: 800 5rem/.92 var(--font-display); letter-spacing: -.075em; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--module-accent), transparent 16%); text-shadow: 0 0 26px color-mix(in srgb, var(--module-accent), transparent 80%); }
+.course-carousel__card .catalogue-card__track { margin-top: .25rem; padding: .45rem .7rem; border-color: color-mix(in srgb, var(--module-accent), transparent 58%); color: var(--module-accent); background: color-mix(in srgb, var(--module-accent), transparent 91%); white-space: nowrap; }
+.course-carousel-card__icon { display: grid; place-items: center; width: 54px; height: 54px; margin: 1.1rem 0 .9rem; border: 1px solid color-mix(in srgb, var(--module-accent), transparent 70%); border-radius: 17px; color: var(--module-accent); background: color-mix(in srgb, var(--module-accent), transparent 92%); box-shadow: 0 0 26px color-mix(in srgb, var(--module-accent), transparent 86%); }
+.course-carousel__card .catalogue-card__title { margin: 0 0 1rem; font: 750 1.5rem/1.22 var(--font-display); letter-spacing: -.035em; }
+.course-carousel-card__topics { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; color: rgba(224, 238, 255, .78); font-size: .88rem; line-height: 1.45; }
+.course-carousel-card__topics li { position: relative; padding-left: 1rem; }
+.course-carousel-card__topics li::before { content: ''; position: absolute; top: .58em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--module-accent); box-shadow: 0 0 10px color-mix(in srgb, var(--module-accent), transparent 28%); }
+.course-carousel-card__more { margin: .65rem 0 0 1rem; color: color-mix(in srgb, var(--module-accent), white 8%); font-size: .76rem; font-weight: 650; }
+.course-carousel__card .catalogue-card__foot { margin-top: auto; padding-top: 1rem; }
+.course-carousel__card .catalogue-card__action { display: flex; align-items: center; justify-content: space-between; width: 100%; padding-top: .85rem; border-top: 1px solid color-mix(in srgb, var(--module-accent), transparent 78%); color: var(--module-accent); font-size: .82rem; font-weight: 700; }
 
-@media (max-width: 767px) {
+@media (max-width: 700px) {
   .catalogue-view-toggle { grid-column: 1 / -1; justify-self: start; }
-  .mission-map { display: none; }
+  .course-carousel__viewport { margin-inline: -1rem; padding-inline: 0; }
+  .course-carousel__track { gap: 16px; padding-inline: 1.1rem; }
+  .course-carousel__card { flex-basis: min(84vw, 360px); width: min(84vw, 360px); height: 500px; min-height: 500px; padding: 1.35rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .catalogue-view-toggle__button { transition: none; }
-  .mission-map { display: none; }
+  .catalogue-view-toggle__button,
+  .course-carousel__card { transition: none; }
+  .course-carousel__viewport { scroll-behavior: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tool-brand { animation: none; }

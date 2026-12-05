@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
@@ -26,7 +26,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 type CategoryKey = 'all' | 'strategy' | 'design-web' | 'seo-social' | 'paid-analytics' | 'ai-auto'
 type SortKey = 'course' | 'name' | 'topics'
-type CatalogueView = 'map' | 'grid'
+type CatalogueView = 'carousel' | 'grid'
+type CarouselDrag = { pointerId: number; startX: number; originX: number; startScrollLeft: number; moved: boolean }
 
 const CATEGORIES: { key: CategoryKey; label: string }[] = [
   { key: 'all', label: 'All Modules' },
@@ -74,24 +75,44 @@ function CatalogueModuleCard({
   module,
   index,
   reduceMotion,
-  mapMode = false,
+  carouselMode = false,
+  duplicate = false,
   onSelect,
-  onMapFocus,
 }: {
   module: CourseModule
   index: number
   reduceMotion: boolean
-  mapMode?: boolean
+  carouselMode?: boolean
+  duplicate?: boolean
   onSelect: (module: CourseModule) => void
-  onMapFocus?: (index: number) => void
 }) {
   const Icon: LucideIcon = MODULE_ICONS[(module.order - 1) % MODULE_ICONS.length] ?? Compass
-  const content = (
+  const category = getModuleCategory(module.order)
+  const topics = module.topics.slice(0, 3)
+  const content = carouselMode ? (
     <>
       <div className="catalogue-card__top">
         <span className="catalogue-card__index">
           <span className="catalogue-card__number">{String(module.order).padStart(2, '0')}</span>
-          <span className="catalogue-card__track">{CATEGORY_LABELS[getModuleCategory(module.order)]}</span>
+        </span>
+        <span className="catalogue-card__track">{CATEGORY_LABELS[category]}</span>
+      </div>
+      <span className="course-carousel-card__icon" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
+      <h3 className="catalogue-card__title">{module.title}</h3>
+      <ul className="course-carousel-card__topics">
+        {topics.map((topic) => <li key={topic}>{topic}</li>)}
+      </ul>
+      {module.topics.length > 3 && <p className="course-carousel-card__more">+{module.topics.length - 3} more topics</p>}
+      <div className="catalogue-card__foot">
+        <span className="catalogue-card__action">Explore syllabus <span aria-hidden="true">→</span></span>
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="catalogue-card__top">
+        <span className="catalogue-card__index">
+          <span className="catalogue-card__number">{String(module.order).padStart(2, '0')}</span>
+          <span className="catalogue-card__track">{CATEGORY_LABELS[category]}</span>
         </span>
         <span className="catalogue-card__icon" aria-hidden="true"><Icon size={18} /></span>
       </div>
@@ -104,17 +125,26 @@ function CatalogueModuleCard({
     </>
   )
 
-  if (mapMode) {
+  if (carouselMode) {
     return (
       <button
         type="button"
-        className="catalogue-card mission-map__card"
+        className="catalogue-card course-carousel__card"
+        data-category={category}
         data-cursor="Open"
-        onClick={() => onSelect(module)}
-        onFocus={() => onMapFocus?.(index)}
+        aria-hidden={duplicate || undefined}
+        tabIndex={duplicate ? -1 : 0}
+        onClick={(event) => {
+          if (duplicate) return
+          if (event.currentTarget.closest<HTMLElement>('.course-carousel')?.dataset.suppressClick === 'true') {
+            event.preventDefault()
+            return
+          }
+          onSelect(module)
+        }}
         aria-label={`Open module ${module.order}: ${module.title}`}
       >
-        <span className="mission-map__card-inner">{content}</span>
+        {content}
       </button>
     )
   }
@@ -150,37 +180,23 @@ export function Curriculum() {
     : fallbackModules, [apiModules])
   const reduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
-  const mapRef = useRef<HTMLDivElement>(null)
-  const mapViewportRef = useRef<HTMLDivElement>(null)
-  const mapTrackRef = useRef<HTMLDivElement>(null)
-  const mapProgressRef = useRef<HTMLSpanElement>(null)
-  const mapStageRef = useRef<HTMLSpanElement>(null)
-  const mapTriggerRef = useRef<ScrollTrigger | null>(null)
+  const carouselRef = useRef<HTMLDivElement>(null)
+  const carouselViewportRef = useRef<HTMLDivElement>(null)
+  const carouselTrackRef = useRef<HTMLDivElement>(null)
+  const carouselTweenRef = useRef<gsap.core.Tween | null>(null)
+  const carouselWidthRef = useRef(0)
+  const carouselDragRef = useRef<CarouselDrag | null>(null)
+  const carouselVisibleRef = useRef(false)
+  const carouselHoverRef = useRef(false)
+  const carouselFocusRef = useRef(false)
+  const carouselSpeedRef = useRef(1)
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('all')
   const [sortBy, setSortBy] = useState<SortKey>('course')
-  const [compactLayout, setCompactLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
-  const [catalogueView, setCatalogueView] = useState<CatalogueView>(() => (
-    typeof window !== 'undefined' && window.innerWidth < 768 ? 'grid' : 'map'
-  ))
+  const [catalogueView, setCatalogueView] = useState<CatalogueView>('carousel')
   const [selected, setSelected] = useState<CourseModule | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const lastFocused = useRef<HTMLElement | null>(null)
-
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 767px)')
-    const syncLayout = () => {
-      setCompactLayout(media.matches)
-      if (media.matches) setCatalogueView('grid')
-    }
-    syncLayout()
-    media.addEventListener('change', syncLayout)
-    return () => media.removeEventListener('change', syncLayout)
-  }, [])
-
-  useEffect(() => {
-    if (reduceMotion) setCatalogueView('grid')
-  }, [reduceMotion])
 
   const filteredModules = useMemo(() => {
     const filtered = activeCategory === 'all'
@@ -191,6 +207,7 @@ export function Curriculum() {
     if (sortBy === 'topics') return filtered.sort((a, b) => b.topics.length - a.topics.length || a.order - b.order)
     return filtered.sort((a, b) => a.order - b.order)
   }, [modules, activeCategory, sortBy])
+  const loopEnabled = catalogueView === 'carousel' && !reduceMotion && filteredModules.length >= 4
 
   useEffect(() => {
     const refresh = () => requestAnimationFrame(() => ScrollTrigger.refresh())
@@ -199,87 +216,141 @@ export function Curriculum() {
     return () => undefined
   }, [catalogueView, filteredModules.length])
 
-  useGSAP(() => {
-    if (catalogueView !== 'map' || compactLayout || reduceMotion || filteredModules.length === 0 || !mapRef.current || !mapViewportRef.current || !mapTrackRef.current) return
-
-    const map = mapRef.current
-    const viewport = mapViewportRef.current
-    const track = mapTrackRef.current
-    const cards = gsap.utils.toArray<HTMLElement>('.mission-map__card', track)
-    const updateCentreCard = () => {
-      const centre = viewport.getBoundingClientRect().left + viewport.clientWidth / 2
-      cards.forEach((card) => {
-        const rect = card.getBoundingClientRect()
-        const distance = Math.abs(rect.left + rect.width / 2 - centre)
-        const influence = Math.max(0, 1 - distance / (rect.width * 1.12))
-        gsap.set(card, {
-          scale: 1 + influence * 0.05,
-          zIndex: Math.round(influence * 10),
-          boxShadow: `0 22px 50px rgba(1, 10, 28, ${0.24 + influence * 0.22}), 0 0 ${influence * 34}px rgba(41, 192, 238, ${influence * 0.72})`,
-        })
-      })
-    }
-
-    const refreshRail = (progress: number) => {
-      if (mapProgressRef.current) mapProgressRef.current.style.transform = `scaleX(${progress})`
-      if (mapStageRef.current) {
-        const stage = Math.min(cards.length, Math.max(1, Math.round(progress * Math.max(cards.length - 1, 0)) + 1))
-        mapStageRef.current.textContent = `Stage ${String(stage).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`
-      }
-      updateCentreCard()
-    }
-
-    const padding = Math.max(0, window.innerWidth - viewport.clientWidth)
-    const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + padding)
-    // Measure the cards themselves, not the centring padding on the track. Otherwise even
-    // 2 filtered cards look "too wide" and the section pins with nothing to scroll.
-    map.classList.remove('is-static')
-    const first = cards[0]
-    const last = cards[cards.length - 1]
-    const contentWidth = first && last ? last.offsetLeft + last.offsetWidth - first.offsetLeft : 0
-    const shouldPin = contentWidth > viewport.clientWidth - 48 && getDistance() > 50
-    map.classList.toggle('is-static', !shouldPin)
-    if (!shouldPin) {
-      mapTriggerRef.current = null
-      gsap.set(track, { x: 0 })
-      refreshRail(0)
+  const syncCarouselPlayback = (duration = .35) => {
+    const tween = carouselTweenRef.current
+    if (!tween) return
+    const paused = !carouselVisibleRef.current || carouselHoverRef.current || carouselFocusRef.current || Boolean(carouselDragRef.current)
+    if (paused) {
+      gsap.to(tween, { timeScale: 0, duration, ease: 'power2.out', overwrite: true })
       return
     }
+    if (tween.paused()) tween.play()
+    gsap.to(tween, {
+      timeScale: carouselSpeedRef.current,
+      duration,
+      ease: 'power2.out',
+      overwrite: true,
+    })
+  }
 
-    const horizontal = gsap.to(track, {
-      x: () => -getDistance(),
+  useGSAP(() => {
+    const section = sectionRef.current
+    const carousel = carouselRef.current
+    const viewport = carouselViewportRef.current
+    const track = carouselTrackRef.current
+    if (!loopEnabled || !section || !carousel || !viewport || !track) return
+
+    const firstOriginal = track.querySelector<HTMLElement>('.course-carousel__card:not([aria-hidden="true"])')
+    const firstDuplicate = track.querySelector<HTMLElement>('.course-carousel__card[aria-hidden="true"]')
+    const loopWidth = firstOriginal && firstDuplicate
+      ? firstDuplicate.getBoundingClientRect().left - firstOriginal.getBoundingClientRect().left
+      : 0
+    if (loopWidth <= 0) return
+    carouselWidthRef.current = loopWidth
+    carousel.classList.add('is-looping')
+    const wrapX = gsap.utils.wrap(-loopWidth, 0)
+    const tween = gsap.to(track, {
+      x: -loopWidth,
+      duration: filteredModules.length * 6,
+      repeat: -1,
       ease: 'none',
-      scrollTrigger: {
-        id: 'curriculum-mission-map',
-        trigger: map,
-        pin: true,
-        scrub: true,
-        start: 'top top+=84px',
-        end: () => `+=${Math.max(window.innerHeight * 1.15, getDistance() * 1.25)}`,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => refreshRail(self.progress),
-        onRefresh: (self) => refreshRail(self.progress),
+      paused: true,
+      modifiers: { x: gsap.utils.unitize(wrapX) },
+    })
+    carouselTweenRef.current = tween
+
+    let resetSpeed: gsap.core.Tween | null = null
+    const visibility = ScrollTrigger.create({
+      trigger: section,
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: (self) => {
+        carouselVisibleRef.current = self.isActive
+        syncCarouselPlayback(.45)
+      },
+      onUpdate: (self) => {
+        const velocity = Math.min(3, 1 + Math.abs(self.getVelocity()) / 1800 * 2)
+        if (Math.abs(self.getVelocity()) < 90) return
+        carouselSpeedRef.current = velocity
+        syncCarouselPlayback(.22)
+        resetSpeed?.kill()
+        resetSpeed = gsap.delayedCall(.65, () => {
+          carouselSpeedRef.current = 1
+          syncCarouselPlayback(.8)
+        })
       },
     })
-    mapTriggerRef.current = horizontal.scrollTrigger ?? null
 
-    refreshRail(0)
+    carouselVisibleRef.current = visibility.isActive
+    syncCarouselPlayback(0)
+    ScrollTrigger.refresh()
+
     return () => {
-      mapTriggerRef.current = null
-      horizontal.kill()
-      map.classList.remove('is-static')
+      resetSpeed?.kill()
+      visibility.kill()
+      tween.kill()
+      carouselTweenRef.current = null
+      carouselWidthRef.current = 0
+      carouselVisibleRef.current = false
+      carousel.classList.remove('is-looping')
+      gsap.set(track, { clearProps: 'transform' })
     }
-  }, { scope: mapRef, dependencies: [catalogueView, compactLayout, reduceMotion, filteredModules.length, activeCategory, sortBy] })
+  }, { scope: sectionRef, dependencies: [loopEnabled, filteredModules], revertOnUpdate: true })
 
-  const focusMapCard = (index: number) => {
-    // Focusing a card makes the browser scroll the overflow-hidden viewport sideways,
-    // which shifts the whole map off its GSAP position. Undo that first.
-    if (mapViewportRef.current) mapViewportRef.current.scrollLeft = 0
-    const trigger = mapTriggerRef.current
-    if (!trigger || filteredModules.length < 2) return
-    const progress = index / (filteredModules.length - 1)
-    const top = trigger.start + (trigger.end - trigger.start) * progress
-    window.scrollTo({ top, behavior: 'smooth' })
+  const onCarouselPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return
+    const viewport = carouselViewportRef.current
+    const track = carouselTrackRef.current
+    if (!viewport || !track) return
+    carouselDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      originX: Number(gsap.getProperty(track, 'x')) || 0,
+      startScrollLeft: viewport.scrollLeft,
+      moved: false,
+    }
+    carouselTweenRef.current?.pause()
+    try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* pointer capture can be unavailable */ }
+  }
+
+  const onCarouselPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = carouselDragRef.current
+    const viewport = carouselViewportRef.current
+    const track = carouselTrackRef.current
+    if (!drag || drag.pointerId !== event.pointerId || !viewport || !track) return
+    const delta = event.clientX - drag.startX
+    if (Math.abs(delta) > 6) {
+      drag.moved = true
+      if (carouselRef.current) carouselRef.current.dataset.suppressClick = 'true'
+    }
+    if (carouselRef.current?.classList.contains('is-looping')) {
+      const width = carouselWidthRef.current
+      if (width > 0) gsap.set(track, { x: gsap.utils.wrap(-width, 0)(drag.originX + delta) })
+    } else {
+      viewport.scrollLeft = drag.startScrollLeft - delta
+    }
+  }
+
+  const finishCarouselPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = carouselDragRef.current
+    const track = carouselTrackRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    carouselDragRef.current = null
+    if (drag.moved && carouselRef.current) {
+      carouselRef.current.dataset.suppressClick = 'true'
+      window.setTimeout(() => {
+        if (carouselRef.current) delete carouselRef.current.dataset.suppressClick
+      }, 120)
+    }
+    if (track && carouselRef.current?.classList.contains('is-looping')) {
+      const width = carouselWidthRef.current
+      const x = Number(gsap.getProperty(track, 'x')) || 0
+      if (width > 0 && carouselTweenRef.current) {
+        const progress = (Math.abs(x) % width) / width
+        carouselTweenRef.current.progress(progress)
+      }
+    }
+    syncCarouselPlayback(.5)
   }
 
   useEffect(() => {
@@ -330,16 +401,15 @@ export function Curriculum() {
           </div>
         </div>
 
-        <div className={`catalogue-toolbar${catalogueView === 'map' && !reduceMotion && !compactLayout ? ' catalogue-toolbar--map' : ''}`} data-reveal>
+        <div className="catalogue-toolbar" data-reveal>
           <div className="catalogue-view-toggle" role="group" aria-label="Catalogue view">
             <button
               type="button"
-              className={`catalogue-view-toggle__button ${catalogueView === 'map' ? 'is-active' : ''}`}
-              aria-pressed={catalogueView === 'map'}
-              disabled={Boolean(reduceMotion) || compactLayout}
-              onClick={() => setCatalogueView('map')}
+              className={`catalogue-view-toggle__button ${catalogueView === 'carousel' ? 'is-active' : ''}`}
+              aria-pressed={catalogueView === 'carousel'}
+              onClick={() => setCatalogueView('carousel')}
             >
-              Mission Map
+              Carousel
             </button>
             <button
               type="button"
@@ -377,24 +447,58 @@ export function Curriculum() {
           </label>
         </div>
 
-        {catalogueView === 'map' && !reduceMotion && !compactLayout ? (
-          <div className="mission-map" ref={mapRef} data-reveal="none">
-            <div className="mission-map__rail" aria-live="polite">
-              <span className="mission-map__rail-fill" ref={mapProgressRef} aria-hidden="true" />
-              <span className="mission-map__stage" ref={mapStageRef}>Stage 01 / {String(filteredModules.length).padStart(2, '0')}</span>
-            </div>
-            <div className="mission-map__viewport" ref={mapViewportRef}>
-              <div className="mission-map__route" aria-hidden="true" />
-              <div className="mission-map__track" ref={mapTrackRef}>
+        {catalogueView === 'carousel' ? (
+          <div
+            className={`course-carousel${loopEnabled ? ' is-looping' : ' is-static'}`}
+            ref={carouselRef}
+            data-reveal="none"
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'mouse') return
+              carouselHoverRef.current = true
+              syncCarouselPlayback(.35)
+            }}
+            onPointerLeave={() => {
+              carouselHoverRef.current = false
+              syncCarouselPlayback(.5)
+            }}
+            onFocusCapture={() => {
+              carouselFocusRef.current = true
+              syncCarouselPlayback(.3)
+            }}
+            onBlurCapture={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+              carouselFocusRef.current = false
+              syncCarouselPlayback(.5)
+            }}
+          >
+            <div
+              className={`course-carousel__viewport${reduceMotion ? ' is-reduced-motion' : ''}`}
+              ref={carouselViewportRef}
+              onPointerDown={onCarouselPointerDown}
+              onPointerMove={onCarouselPointerMove}
+              onPointerUp={finishCarouselPointer}
+              onPointerCancel={finishCarouselPointer}
+            >
+              <div className="course-carousel__track" ref={carouselTrackRef}>
                 {filteredModules.map((module, index) => (
                   <CatalogueModuleCard
-                    key={module.slug}
+                    key={`real-${module.slug}`}
                     module={module}
                     index={index}
-                    mapMode
-                    reduceMotion={false}
+                    carouselMode
+                    reduceMotion={Boolean(reduceMotion)}
                     onSelect={setSelected}
-                    onMapFocus={focusMapCard}
+                  />
+                ))}
+                {loopEnabled && filteredModules.map((module, index) => (
+                  <CatalogueModuleCard
+                    key={`clone-${module.slug}`}
+                    module={module}
+                    index={index}
+                    carouselMode
+                    duplicate
+                    reduceMotion={false}
+                    onSelect={() => undefined}
                   />
                 ))}
               </div>
