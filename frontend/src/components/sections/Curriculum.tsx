@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion, useScroll } from 'framer-motion'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   BarChart3,
   Bot,
@@ -19,8 +22,11 @@ import { useModules } from '../../lib/api'
 import { Close } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
 
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
 type CategoryKey = 'all' | 'strategy' | 'design-web' | 'seo-social' | 'paid-analytics' | 'ai-auto'
 type SortKey = 'course' | 'name' | 'topics'
+type CatalogueView = 'map' | 'grid'
 
 const CATEGORIES: { key: CategoryKey; label: string }[] = [
   { key: 'all', label: 'All Modules' },
@@ -68,31 +74,29 @@ function CatalogueModuleCard({
   module,
   index,
   reduceMotion,
+  mapMode = false,
   onSelect,
 }: {
   module: CourseModule
   index: number
   reduceMotion: boolean
+  mapMode?: boolean
   onSelect: (module: CourseModule) => void
 }) {
-  const cardRef = useRef<HTMLButtonElement>(null)
-  const { scrollYProgress } = useScroll({ target: cardRef, offset: ['start end', 'end start'] })
-  const driftX = useTransform(scrollYProgress, [0, 1], [72, -72])
   const Icon: LucideIcon = MODULE_ICONS[(module.order - 1) % MODULE_ICONS.length] ?? Compass
 
   return (
     <motion.button
-      ref={cardRef}
       layout
       key={module.slug}
       type="button"
-      className="catalogue-card"
+      className={`catalogue-card${mapMode ? ' mission-map__card' : ''}`}
       data-cursor="Open"
       onClick={() => onSelect(module)}
-      style={reduceMotion ? undefined : { x: driftX }}
-      initial={reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96, rotateX: 5 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-      exit={reduceMotion ? undefined : { opacity: 0, y: -14, scale: 0.97 }}
+      style={undefined}
+      initial={mapMode || reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96, rotateX: 5 }}
+      whileInView={mapMode || reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+      exit={mapMode || reduceMotion ? undefined : { opacity: 0, y: -14, scale: 0.97 }}
       whileHover={reduceMotion ? undefined : { y: -6, scale: 1.008 }}
       whileTap={reduceMotion ? undefined : { scale: 0.99 }}
       viewport={{ once: true, amount: 0.28 }}
@@ -125,13 +129,37 @@ export function Curriculum() {
     : fallbackModules
   const reduceMotion = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+  const mapRef = useRef<HTMLDivElement>(null)
+  const mapViewportRef = useRef<HTMLDivElement>(null)
+  const mapTrackRef = useRef<HTMLDivElement>(null)
+  const mapProgressRef = useRef<HTMLSpanElement>(null)
+  const mapStageRef = useRef<HTMLSpanElement>(null)
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('all')
   const [sortBy, setSortBy] = useState<SortKey>('course')
+  const [compactLayout, setCompactLayout] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
+  const [catalogueView, setCatalogueView] = useState<CatalogueView>(() => (
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'grid' : 'map'
+  ))
   const [selected, setSelected] = useState<CourseModule | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const lastFocused = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const syncLayout = () => {
+      setCompactLayout(media.matches)
+      if (media.matches) setCatalogueView('grid')
+    }
+    syncLayout()
+    media.addEventListener('change', syncLayout)
+    return () => media.removeEventListener('change', syncLayout)
+  }, [])
+
+  useEffect(() => {
+    if (reduceMotion) setCatalogueView('grid')
+  }, [reduceMotion])
 
   const filteredModules = useMemo(() => {
     const filtered = activeCategory === 'all'
@@ -142,6 +170,64 @@ export function Curriculum() {
     if (sortBy === 'topics') return filtered.sort((a, b) => b.topics.length - a.topics.length || a.order - b.order)
     return filtered.sort((a, b) => a.order - b.order)
   }, [modules, activeCategory, sortBy])
+
+  useEffect(() => {
+    const refresh = () => requestAnimationFrame(() => ScrollTrigger.refresh())
+    refresh()
+    if (document.fonts?.ready) document.fonts.ready.then(refresh).catch(() => undefined)
+    return () => undefined
+  }, [catalogueView, filteredModules.length])
+
+  useGSAP(() => {
+    if (catalogueView !== 'map' || compactLayout || reduceMotion || filteredModules.length === 0 || !mapRef.current || !mapViewportRef.current || !mapTrackRef.current) return
+
+    const map = mapRef.current
+    const viewport = mapViewportRef.current
+    const track = mapTrackRef.current
+    const cards = gsap.utils.toArray<HTMLElement>('.mission-map__card', track)
+    const updateCentreCard = () => {
+      const centre = viewport.getBoundingClientRect().left + viewport.clientWidth / 2
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect()
+        const distance = Math.abs(rect.left + rect.width / 2 - centre)
+        const influence = Math.max(0, 1 - distance / (rect.width * 1.12))
+        gsap.set(card, {
+          scale: 1 + influence * 0.05,
+          zIndex: Math.round(influence * 10),
+          boxShadow: `0 22px 50px rgba(1, 10, 28, ${0.24 + influence * 0.22}), 0 0 ${influence * 34}px rgba(41, 192, 238, ${influence * 0.72})`,
+        })
+      })
+    }
+
+    const refreshRail = (progress: number) => {
+      if (mapProgressRef.current) mapProgressRef.current.style.transform = `scaleX(${progress})`
+      if (mapStageRef.current) {
+        const stage = Math.min(cards.length, Math.max(1, Math.round(progress * Math.max(cards.length - 1, 0)) + 1))
+        mapStageRef.current.textContent = `Stage ${String(stage).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`
+      }
+      updateCentreCard()
+    }
+
+    const padding = Math.max(0, window.innerWidth - viewport.clientWidth)
+    const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + padding)
+    const horizontal = gsap.to(track, {
+      x: () => -getDistance(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: map,
+        pin: true,
+        scrub: true,
+        start: 'top top+=84px',
+        end: () => `+=${Math.max(window.innerHeight * 1.15, getDistance() * 1.25)}`,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => refreshRail(self.progress),
+        onRefresh: (self) => refreshRail(self.progress),
+      },
+    })
+
+    refreshRail(0)
+    return () => horizontal.kill()
+  }, { scope: mapRef, dependencies: [catalogueView, compactLayout, reduceMotion, filteredModules.length] })
 
   useEffect(() => {
     if (!selected) return
@@ -193,6 +279,25 @@ export function Curriculum() {
 
         <div className="catalogue-toolbar" data-reveal>
           <motion.span className="catalogue-scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+          <div className="catalogue-view-toggle" role="group" aria-label="Catalogue view">
+            <button
+              type="button"
+              className={`catalogue-view-toggle__button ${catalogueView === 'map' ? 'is-active' : ''}`}
+              aria-pressed={catalogueView === 'map'}
+              disabled={Boolean(reduceMotion) || compactLayout}
+              onClick={() => setCatalogueView('map')}
+            >
+              Mission Map
+            </button>
+            <button
+              type="button"
+              className={`catalogue-view-toggle__button ${catalogueView === 'grid' ? 'is-active' : ''}`}
+              aria-pressed={catalogueView === 'grid'}
+              onClick={() => setCatalogueView('grid')}
+            >
+              Grid
+            </button>
+          </div>
           <div className="catalogue-tabs" role="tablist" aria-label="Filter curriculum by category">
             {CATEGORIES.map((cat) => (
               <button
@@ -220,19 +325,43 @@ export function Curriculum() {
           </label>
         </div>
 
-        <motion.div layout className="catalogue-grid">
-          <AnimatePresence mode="popLayout">
-            {filteredModules.map((module, index) => (
-              <CatalogueModuleCard
-                key={module.slug}
-                module={module}
-                index={index}
-                reduceMotion={Boolean(reduceMotion)}
-                onSelect={setSelected}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {catalogueView === 'map' && !reduceMotion && !compactLayout ? (
+          <div className="mission-map" ref={mapRef} data-reveal="none">
+            <div className="mission-map__rail" aria-live="polite">
+              <span className="mission-map__rail-fill" ref={mapProgressRef} aria-hidden="true" />
+              <span className="mission-map__stage" ref={mapStageRef}>Stage 01 / {String(filteredModules.length).padStart(2, '0')}</span>
+            </div>
+            <div className="mission-map__viewport" ref={mapViewportRef}>
+              <div className="mission-map__route" aria-hidden="true" />
+              <div className="mission-map__track" ref={mapTrackRef}>
+                {filteredModules.map((module, index) => (
+                  <CatalogueModuleCard
+                    key={module.slug}
+                    module={module}
+                    index={index}
+                    mapMode
+                    reduceMotion={false}
+                    onSelect={setSelected}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <motion.div layout className="catalogue-grid">
+            <AnimatePresence mode="popLayout">
+              {filteredModules.map((module, index) => (
+                <CatalogueModuleCard
+                  key={module.slug}
+                  module={module}
+                  index={index}
+                  reduceMotion={Boolean(reduceMotion)}
+                  onSelect={setSelected}
+                />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
       </div>
 
       {selected && (

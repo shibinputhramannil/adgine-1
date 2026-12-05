@@ -4853,6 +4853,147 @@ html.custom-cursor-active * { cursor: none !important; }
   .catalogue-card { will-change: auto; }
   .catalogue-scroll-progress { box-shadow: none; }
 }
+
+/* Mission Map catalogue view */
+.catalogue-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  padding: .2rem;
+  border: 1px solid rgba(120, 202, 255, .18);
+  border-radius: 12px;
+  background: rgba(3, 16, 32, .58);
+}
+.catalogue-view-toggle__button {
+  min-height: 32px;
+  padding: .35rem .65rem;
+  border: 0;
+  border-radius: 9px;
+  color: rgba(220, 240, 255, .58);
+  background: transparent;
+  font: 600 .62rem var(--font-mono);
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.catalogue-view-toggle__button.is-active {
+  color: #effaff;
+  background: linear-gradient(135deg, rgba(41, 192, 238, .26), rgba(92, 116, 255, .26));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 16px rgba(41, 192, 238, .12);
+}
+.catalogue-view-toggle__button:disabled { cursor: default; opacity: .5; }
+
+@media (min-width: 701px) {
+  .catalogue-toolbar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+}
+
+.mission-map {
+  position: relative;
+  min-height: min(67vh, 570px);
+  padding-top: .4rem;
+}
+.mission-map[data-reveal] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+.mission-map__rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin: 0 .2rem .8rem;
+  color: rgba(189, 229, 255, .72);
+  font: 600 .64rem var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.mission-map__rail::before,
+.mission-map__rail-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+}
+.mission-map__rail::before {
+  content: '';
+  background: rgba(117, 190, 227, .16);
+}
+.mission-map__rail-fill {
+  right: auto;
+  width: 100%;
+  background: linear-gradient(90deg, #2dd7ff, #617cff 62%, #b486ff);
+  box-shadow: 0 0 14px rgba(41, 192, 238, .78);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.mission-map__stage { margin-left: auto; }
+.mission-map__viewport {
+  position: relative;
+  height: min(59vh, 480px);
+  overflow: hidden;
+  border: 1px solid rgba(89, 194, 255, .2);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(15, 46, 73, .72), rgba(4, 18, 36, .84));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 70px rgba(0, 7, 23, .22);
+  isolation: isolate;
+}
+.mission-map__viewport::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 18, 36, .92), transparent 12%, transparent 88%, rgba(4, 18, 36, .92));
+}
+.mission-map__track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  width: max-content;
+  height: 100%;
+  padding: 0 max(24px, calc(50% - 190px));
+  will-change: transform;
+}
+.mission-map__route {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-top: 2px dashed rgba(65, 215, 255, .68);
+  filter: drop-shadow(0 0 8px rgba(41, 192, 238, .72));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.mission-map__card {
+  display: flex;
+  flex: 0 0 380px;
+  width: 380px;
+  flex-shrink: 0;
+  min-height: 232px;
+  height: auto;
+  align-self: center;
+  margin: 0;
+  transform-origin: center center;
+  will-change: transform, box-shadow;
+}
+
+@media (max-width: 767px) {
+  .catalogue-view-toggle { grid-column: 1 / -1; justify-self: start; }
+  .mission-map { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogue-view-toggle__button { transition: none; }
+  .mission-map { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .tool-brand { animation: none; }
   .tool-cluster, .tool-brand { transition: none; }
@@ -5509,6 +5650,12 @@ body.menu-open .assistant-widget { display: none; }
   .hero__background-image { background-position: 62% center; }
   .hero__background-shade { background: linear-gradient(180deg, rgba(4, 14, 31, .88), rgba(4, 14, 31, .58) 48%, rgba(4, 14, 31, .9)); }
   .hero__kiebot-stage { height: clamp(260px, 78vw, 390px); }
+}
+
+/* The original hero is a single full-bleed laptop scene; no foreground screenshot tile. */
+.hero__background-image { opacity: .46; }
+.hero__background-shade {
+  background: linear-gradient(90deg, rgba(4, 14, 31, .98) 0%, rgba(4, 14, 31, .78) 38%, rgba(4, 14, 31, .24) 72%, rgba(4, 14, 31, .06) 100%);
 }
 
 /* Flat, ordered tool directory: keep the logos visible without tile or logo boxes. */
