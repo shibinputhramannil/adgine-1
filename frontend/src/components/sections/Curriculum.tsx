@@ -231,8 +231,13 @@ export function Curriculum() {
 
     const padding = Math.max(0, window.innerWidth - viewport.clientWidth)
     const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + padding)
-    const distance = getDistance()
-    const shouldPin = distance > 50
+    // Measure the cards themselves, not the centring padding on the track. Otherwise even
+    // 2 filtered cards look "too wide" and the section pins with nothing to scroll.
+    map.classList.remove('is-static')
+    const first = cards[0]
+    const last = cards[cards.length - 1]
+    const contentWidth = first && last ? last.offsetLeft + last.offsetWidth - first.offsetLeft : 0
+    const shouldPin = contentWidth > viewport.clientWidth - 48 && getDistance() > 50
     map.classList.toggle('is-static', !shouldPin)
     if (!shouldPin) {
       mapTriggerRef.current = null
@@ -264,9 +269,12 @@ export function Curriculum() {
       horizontal.kill()
       map.classList.remove('is-static')
     }
-  }, { scope: mapRef, dependencies: [catalogueView, compactLayout, reduceMotion, filteredModules.length] })
+  }, { scope: mapRef, dependencies: [catalogueView, compactLayout, reduceMotion, filteredModules.length, activeCategory, sortBy] })
 
   const focusMapCard = (index: number) => {
+    // Focusing a card makes the browser scroll the overflow-hidden viewport sideways,
+    // which shifts the whole map off its GSAP position. Undo that first.
+    if (mapViewportRef.current) mapViewportRef.current.scrollLeft = 0
     const trigger = mapTriggerRef.current
     if (!trigger || filteredModules.length < 2) return
     const progress = index / (filteredModules.length - 1)
