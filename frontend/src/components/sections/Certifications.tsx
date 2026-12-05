@@ -1,6 +1,9 @@
+import type { CSSProperties } from 'react'
 import { academy } from '../../content/academy'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
 import { BadgeCheck } from 'lucide-react'
+
+const internationalBrands = ['Google', 'Meta', 'HubSpot', 'Semrush', 'Digital Unlocked']
 
 export function Certifications() {
   return (
@@ -22,12 +25,14 @@ export function Certifications() {
           </div>
         </div>
 
-        <div className="cert-fan">
+        <div className="cert-grid">
           {academy.certifications.map((cert, index) => (
             <article
-              className="cert-card"
+              className={`cert-card${index === 1 ? ' cert-card--featured' : ''}`}
               data-cursor="View"
+              data-reveal
               key={cert.title}
+              style={{ '--reveal-delay': `${index * 120}ms` } as CSSProperties}
               tabIndex={0}
               onPointerMove={(event) => {
                 const bounds = event.currentTarget.getBoundingClientRect()
@@ -37,26 +42,45 @@ export function Certifications() {
                 event.currentTarget.style.setProperty('--my', `${y}%`)
               }}
             >
-              <div className="cert-card__mark" aria-hidden="true">
-                <span className="cert-card__ribbon cert-card__ribbon--left" />
-                <span className="cert-card__ribbon cert-card__ribbon--right" />
-                <BadgeCheck
-                  className="cert-card__badge-icon"
-                  strokeWidth={1.8}
-                  style={{ fill: `url(#cert-gold-${index})` }}
-                >
-                  <defs>
-                    <linearGradient id={`cert-gold-${index}`} x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#fff0b3" />
-                      <stop offset="48%" stopColor="#e6b64e" />
-                      <stop offset="100%" stopColor="#a96816" />
-                    </linearGradient>
-                  </defs>
-                </BadgeCheck>
+              <div className="cert-card__top">
+                <p className="cert-card__eyebrow">{cert.eyebrow}</p>
+                <div className="cert-card__mark" aria-hidden="true">
+                  <span className="cert-card__ribbon cert-card__ribbon--left" />
+                  <span className="cert-card__ribbon cert-card__ribbon--right" />
+                  <BadgeCheck
+                    className="cert-card__badge-icon"
+                    strokeWidth={1.8}
+                    style={{ fill: `url(#cert-gold-${index})` }}
+                  >
+                    <defs>
+                      <linearGradient id={`cert-gold-${index}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#fff0b3" />
+                        <stop offset="48%" stopColor="#e6b64e" />
+                        <stop offset="100%" stopColor="#a96816" />
+                      </linearGradient>
+                    </defs>
+                  </BadgeCheck>
+                </div>
               </div>
+
+              {index === 1 && <span className="cert-card__tag">Most valued</span>}
+
               <div className="cert-card__body">
                 <h3>{cert.title}</h3>
                 <p>{cert.copy}</p>
+                {cert.eyebrow === 'International' && (
+                  <div className="cert-card__chips" aria-label="International certification platforms">
+                    {internationalBrands.map((brand) => (
+                      <span className="cert-chip cert-chip--light" key={brand}>
+                        {brand}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="cert-card__footer">
+                <span className="cert-card__credential">Credential 0{index + 1}</span>
               </div>
             </article>
           ))}
