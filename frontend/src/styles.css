@@ -5806,3 +5806,63 @@ body.menu-open .assistant-widget { display: none; }
 }
 
 
+
+/* ==========================================================================
+   Mobile / touch performance pass
+   iOS Safari struggles with many backdrop-filters, large blur() layers and
+   endless decorative animations; together they can crash and reload the tab.
+   On phones/tablets we swap glass for solid fills and stop decoration.
+   ========================================================================== */
+@media (max-width: 900px), (hover: none) {
+  .glass, .glass--light, .glass--dark, .nav--scrolled, .nav__inner, .orbit__chip, .hud, .modal,
+  .portrait-tag, .portrait-tag--glass, .portrait-badge, .kiebot-badge, .career-orbit__center,
+  .platform-pill, .kiebot-stage__plate::after, .stack-marquee, .pdf-stats, .bento .glow-card,
+  .catalogue-card, .ai-form--glass, .ai-output--glass, .mentor-copy--card, .tool-chip--glass,
+  .catalogue-toolbar, .assistant-panel, .assistant-message {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .glass, .glass--dark, .nav--scrolled, .ai-form--glass, .ai-output--glass,
+  .catalogue-toolbar, .assistant-panel, .catalogue-card, .bento .glow-card, .hud {
+    background-color: rgba(9, 29, 51, 0.96);
+  }
+  .glass--light { background-color: rgba(245, 248, 252, 0.97); }
+  .modal { background: rgba(3, 12, 23, 0.9); }
+
+  /* Heavy blur layers: drop them entirely */
+  .ambient-bg__orb, .hero::after, .kiebot-stage__glow, .course-carousel__card::before,
+  .portrait-glow { display: none !important; }
+  .kiebot-stage__plate img { filter: saturate(1.1) brightness(0.7) !important; }
+
+  /* Reveal without blur (blur in transitions is very costly on iOS) */
+  [data-reveal], [data-reveal].is-visible, .letter-stagger__char { filter: none !important; }
+
+  /* Stop decorative infinite loops (the tools marquee keeps running) */
+  .orbit__spin, .bento__bars i, .hero__kiebot-stage::after, .ambient-bg__icon,
+  .kiebot-badge, .stack-marquee__pill, .keycap, .section::after, .section + .section::after {
+    animation: none !important;
+  }
+
+  * { will-change: auto !important; }
+}
+
+/* Gradient headline fix: the letter animation wraps each character in its own
+   layer, so background-clip on the parent span left the gradient line invisible.
+   Paint the gradient on each character instead. */
+.grad-text .letter-stagger__char {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #65d9ff;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: .06em;
+}
+[data-reveal].is-visible .letter-stagger__char,
+.letter-stagger.is-visible .letter-stagger__char { filter: none; will-change: auto; }
+
+/* How it works: solid cards so a stacked card never shows the text underneath */
+.journey-card { background: #ffffff; }
+
+/* Gap story: keep the sliding cards inside the screen (no cut-off edges) */
+.gap-story { overflow-x: clip; }

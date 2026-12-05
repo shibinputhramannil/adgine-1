@@ -31,8 +31,8 @@ export function Gap() {
       })
 
       story
-        .fromTo(college, { x: '-25vw' }, { x: 0, duration: 1, ease: 'none' }, 0)
-        .fromTo(agency, { x: '25vw' }, { x: 0, duration: 1, ease: 'none' }, 0)
+        .fromTo(college, { x: '-10vw', autoAlpha: 0.25 }, { x: 0, autoAlpha: 1, duration: 1, ease: 'none' }, 0)
+        .fromTo(agency, { x: '10vw', autoAlpha: 0.25 }, { x: 0, autoAlpha: 1, duration: 1, ease: 'none' }, 0)
         .to(college, { filter: 'grayscale(1)', duration: 0.4 }, 0.35)
         .to(agency, { boxShadow: '0 0 48px rgba(41, 192, 238, .32)', duration: 0.4 }, 0.35)
         .to(badge, { autoAlpha: 0, scale: 0.8, duration: 0.28 }, 0.48)
@@ -67,7 +67,7 @@ export function Gap() {
 
         <div className="gap-stage">
         <div className="gap-grid">
-          <article className="gap-card gap-card--college" data-reveal="left">
+          <article className="gap-card gap-card--college">
             <span className="gap-card__tag">What college teaches</span>
             <h3>Theory, memorised.</h3>
             <ul>
@@ -79,10 +79,10 @@ export function Gap() {
 
           <div className="gap-bridge" aria-hidden="true">
             <div className="gap-bridge__badge">THE GAP</div>
-            <img className="gap-bridge__logo" src="/brand/logo-mark.png" alt="" />
+            <img className="gap-bridge__logo" src="/brand/logo-mark.webp" alt="" />
           </div>
 
-          <article className="gap-card gap-card--need" data-reveal="right">
+          <article className="gap-card gap-card--need">
             <span className="gap-card__tag">What agencies need</span>
             <h3>Impact, measured.</h3>
             <ul>

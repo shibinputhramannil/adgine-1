@@ -127,7 +127,7 @@ export function Careers() {
           ))}
 
           <div className="career-orbit__center" aria-live="polite">
-            <img src="/brand/logo.png" alt="Adgine Creators Academy" loading="lazy" />
+            <img src="/brand/logo-nav.webp" alt="Adgine Creators Academy" width={480} height={177} loading="lazy" />
             {activeCareer ? (
               <>
                 <h3>{activeCareer.title}</h3>
