@@ -1,5 +1,11 @@
+import { useRef } from 'react'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight } from '../ui/Icon'
 import { CONTACT } from '../../content/academy'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const nav = [
   { href: '#overview', label: 'Overview' },
@@ -23,8 +29,29 @@ const contactLinks = [
 ].filter((contact) => contact.value !== 'TODO')
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null)
+  const wordRef = useRef<HTMLDivElement>(null)
+
+  useGSAP(() => {
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      if (!wordRef.current) return
+      gsap.to(wordRef.current, {
+        backgroundSize: '100% 100%',
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wordRef.current,
+          start: 'top 94%',
+          end: 'bottom 55%',
+          scrub: true,
+        },
+      })
+    })
+    return () => media.revert()
+  }, { scope: footerRef })
+
   return (
-    <footer className="footer">
+    <footer ref={footerRef} className="footer">
       <div className="container">
         <div className="footer__top">
           <div className="footer__brand-col">
@@ -74,7 +101,7 @@ export function Footer() {
           )}
         </p>
 
-        <div className="footer__word" aria-hidden="true">
+        <div ref={wordRef} className="footer__word" aria-hidden="true">
           ADGINE
         </div>
 

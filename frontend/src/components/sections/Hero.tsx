@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { Counter } from '../ui/MotionBits'
 import { MagneticButton } from '../ui/MagneticButton'
@@ -15,13 +15,19 @@ import {
   YouTubeIcon,
 } from '../ui/BrandIcons'
 
-const floatingPlatformBadges = [
-  { label: 'Google Ads', Icon: GoogleAdsIcon, pos: 'fb-1', delay: 0 },
-  { label: 'Meta Ads', Icon: MetaAdsIcon, pos: 'fb-2', delay: 0.45 },
-  { label: 'Gemini AI', Icon: GeminiAiIcon, pos: 'fb-3', delay: 0.9 },
-  { label: 'GA4 Analytics', Icon: AnalyticsIcon, pos: 'fb-4', delay: 0.3 },
-  { label: 'YouTube', Icon: YouTubeIcon, pos: 'fb-5', delay: 0.75 },
-]
+const LogoArrow3D = lazy(() => import('../three/LogoArrow3D').then((module) => ({ default: module.LogoArrow3D })))
+
+class WebGLBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
 
 const marqueePlatforms = [
   { label: 'GA4 Analytics', Icon: AnalyticsIcon },
@@ -37,6 +43,28 @@ const marqueePlatforms = [
 
 export function Hero() {
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const [show3D, setShow3D] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)')
+    const update = () => {
+      if (!media.matches) {
+        setShow3D(false)
+        return
+      }
+      try {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('webgl2') || canvas.getContext('webgl')
+        setShow3D(Boolean(context))
+        context?.getExtension('WEBGL_lose_context')?.loseContext()
+      } catch {
+        setShow3D(false)
+      }
+    }
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
   const onStageMove = (event: PointerEvent<HTMLDivElement>) => {
     const node = stageRef.current
@@ -57,6 +85,8 @@ export function Hero() {
 
   return (
     <section className="hero" id="top">
+      <div className="hero__background-image" aria-hidden="true" />
+      <div className="hero__background-shade" aria-hidden="true" />
       <div className="container">
         <div className="hero__grid">
           <motion.div
@@ -92,25 +122,16 @@ export function Hero() {
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Floating platform icons over a full-width laptop campaign dashboard"
+            aria-label="Three-dimensional glass Adgine arrow above the campaign dashboard"
           >
-            {floatingPlatformBadges.map(({ label, Icon, pos, delay }) => (
-              <motion.div
-                key={label}
-                className={`kiebot-badge ${pos}`}
-                title={label}
-                animate={{ y: [0, -10, 0] }}
-                transition={{
-                  duration: 4 + delay,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay,
-                }}
-              >
-                <Icon size={24} />
-                <span className="kiebot-badge__tip">{label}</span>
-              </motion.div>
-            ))}
+            {!show3D && <img className="hero__stage-fallback" src="/media/hero-ai-laptop.png" alt="" />}
+            {show3D && (
+              <WebGLBoundary fallback={<img className="hero__stage-fallback" src="/media/hero-ai-laptop.png" alt="" />}>
+                <Suspense fallback={<img className="hero__stage-fallback" src="/media/hero-ai-laptop.png" alt="" />}>
+                  <LogoArrow3D fallback={<img className="hero__stage-fallback" src="/media/hero-ai-laptop.png" alt="" />} />
+                </Suspense>
+              </WebGLBoundary>
+            )}
           </motion.div>
         </div>
 

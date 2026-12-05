@@ -3061,6 +3061,191 @@ button {
   .hero__kiebot-stage::after { content: none; }
 }
 
+/* A translucent laptop fallback sits beneath the lazy 3D arrow canvas. */
+.hero__kiebot-stage {
+  position: relative;
+  isolation: isolate;
+}
+.hero__stage-fallback {
+  position: absolute;
+  z-index: 0;
+  inset: 8% 0 8%;
+  width: 100%;
+  height: 84%;
+  object-fit: cover;
+  object-position: 64% center;
+  border-radius: 30px;
+  opacity: .3;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at 55% 52%, #000 28%, rgba(0,0,0,.76) 64%, transparent 96%);
+}
+.hero__logo-canvas {
+  position: absolute !important;
+  z-index: 2;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.hero__logo-canvas canvas { display: block; }
+@media (max-width: 767px) {
+  .hero__stage-fallback { opacity: .45; border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__stage-fallback { opacity: .5; }
+}
+
+/* Short first-visit launch wipe. */
+.preloader {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  overflow: hidden;
+  background: var(--navy, #071a2f);
+  color: var(--paper, #f5f8fc);
+  will-change: transform;
+}
+.preloader__mark { display: grid; justify-items: center; gap: .85rem; }
+.preloader-logo { width: clamp(72px, 10vw, 112px); overflow: visible; }
+.preloader-logo__path {
+  fill: none;
+  stroke: var(--cyan, #29c0ee);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(41, 192, 238, .55));
+}
+.preloader-logo__path:nth-child(2) { stroke: #1a82c4; }
+.preloader-logo__path:nth-child(3) { stroke: #8be9ff; }
+.preloader__wordmark { font: 800 .85rem/1 var(--font-display); letter-spacing: .28em; }
+.preloader__counter { color: rgba(245,248,252,.68); font: 500 .72rem/1 var(--font-mono); letter-spacing: .2em; }
+
+/* Fine-pointer cursor accent; the native cursor remains untouched on touch/reduced-motion devices. */
+html.custom-cursor-active,
+html.custom-cursor-active * { cursor: none !important; }
+.cursor-layer { position: fixed; z-index: 10001; inset: 0; pointer-events: none; }
+.cursor-dot,
+.cursor-ring { position: fixed; top: 0; left: 0; display: grid; place-items: center; border-radius: 50%; pointer-events: none; }
+.cursor-dot { width: 7px; height: 7px; background: #73e7ff; box-shadow: 0 0 12px rgba(41,192,238,.9); }
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(115,231,255,.78);
+  background: rgba(7,26,47,.12);
+  box-shadow: 0 0 20px rgba(41,192,238,.16);
+  backdrop-filter: blur(2px);
+}
+.cursor-ring > span { color: #eafaff; font: 500 .55rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* Careers orbit: the desktop roles circle a centered academy mark. */
+.career-grid { display: none; }
+.career-orbit {
+  position: relative;
+  display: block;
+  width: min(100%, 1040px);
+  height: clamp(460px, 50vw, 610px);
+  margin: 1.5rem auto 0;
+  isolation: isolate;
+}
+.career-orbit__orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.career-orbit__orbit--outer { width: 96%; height: 94%; }
+.career-orbit__orbit--inner { width: 70%; height: 68%; }
+.career-orbit__ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(41,192,238,.2);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(41,192,238,.025), transparent 66%);
+}
+.career-orbit__orbit--inner .career-orbit__ring {
+  border-color: rgba(123,119,255,.3);
+  border-style: dashed;
+}
+.career-orbit__node {
+  position: absolute;
+  top: var(--orbit-y);
+  left: var(--orbit-x);
+  z-index: 2;
+  transform: translate(-50%, -50%);
+}
+.career-orbit__counter { display: grid; place-items: center; }
+.career-orbit__pill {
+  max-width: 190px;
+  padding: .72rem .95rem;
+  border: 1px solid rgba(121,206,245,.34);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(18,56,91,.92), rgba(7,26,47,.94));
+  box-shadow: 0 12px 28px rgba(0,9,25,.32), inset 0 1px 0 rgba(255,255,255,.1);
+  color: rgba(237,248,255,.88);
+  font: 600 .7rem/1.2 var(--font-body);
+  text-align: center;
+  transition: transform .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+  cursor: pointer;
+}
+.career-orbit__pill:hover,
+.career-orbit__pill:focus-visible,
+.career-orbit__pill[aria-pressed="true"] {
+  z-index: 4;
+  transform: scale(1.1);
+  border-color: rgba(41,192,238,.82);
+  color: #fff;
+  box-shadow: 0 0 28px rgba(41,192,238,.24), 0 14px 32px rgba(0,8,24,.38);
+  outline: none;
+}
+.career-orbit__pill:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.career-orbit__center {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: min(270px, 30%);
+  min-height: 190px;
+  padding: 1.1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(41,192,238,.28);
+  border-radius: 25px;
+  background: linear-gradient(145deg, rgba(8,35,62,.94), rgba(5,20,39,.91));
+  box-shadow: 0 18px 58px rgba(0,8,24,.42), 0 0 44px rgba(41,192,238,.08);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(16px);
+}
+.career-orbit__center img { width: min(145px, 90%); height: 52px; object-fit: contain; margin-bottom: .55rem; }
+.career-orbit__center h3 { margin: 0; color: #f5f8fc; font: 700 .95rem/1.25 var(--font-display); }
+.career-orbit__center p { margin: .4rem 0 0; color: rgba(223,239,252,.68); font-size: .73rem; line-height: 1.5; }
+
+/* Scroll-driven fill keeps the Footer word legible as an outline before it enters view. */
+.footer__word {
+  background-image: var(--grad);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .career-orbit { display: none; }
+  .career-grid { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career-orbit__pill { transition: none; }
+  .footer__word { background-size: 0% 100%; }
+}
+
 /* =========================================================
    FUTURISTIC ENTERPRISE UPGRADES
    ========================================================= */
@@ -5233,6 +5418,97 @@ body.menu-open .assistant-widget { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .assistant-panel, .assistant-message { animation: none; }
   .assistant-launcher, .assistant-panel__close, .assistant-panel__suggestions button, .assistant-panel__composer button { transition: none; }
+}
+
+/* Hero glass mark: keep the supplied artwork quiet and give the 3D tile room to breathe. */
+.hero {
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: clamp(7rem, 11vh, 9rem);
+  background:
+    radial-gradient(760px 560px at 88% 18%, rgba(41, 192, 238, 0.12), transparent 66%),
+    radial-gradient(900px 700px at 8% 92%, rgba(46, 49, 146, 0.32), transparent 66%),
+    linear-gradient(180deg, #061625 0%, var(--navy) 55%, #04121f 100%);
+}
+
+.hero__background-image,
+.hero__background-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__background-image {
+  z-index: 0;
+  opacity: .25;
+  background: url('/media/hero-ai-laptop.png') 68% center / cover no-repeat;
+}
+
+.hero__background-shade {
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(4, 14, 31, .98) 0%, rgba(4, 14, 31, .84) 38%, rgba(4, 14, 31, .42) 72%, rgba(4, 14, 31, .18) 100%);
+}
+
+.hero::before,
+.hero::after { z-index: 2; }
+.hero > .container { position: relative; z-index: 3; }
+
+@media (min-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+    align-items: center;
+  }
+}
+
+.hero__kiebot-stage {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: clamp(320px, 38vw, 500px);
+  margin: 0;
+  justify-self: end;
+  overflow: visible !important;
+}
+
+.hero__logo-canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+  background: transparent !important;
+}
+
+.hero__logo-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hero__stage-fallback {
+  opacity: .25;
+  border-radius: 24px;
+  mix-blend-mode: screen;
+}
+
+.stack-marquee__viewport {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+.assistant-widget {
+  right: 24px !important;
+  bottom: 24px !important;
+}
+
+@media (max-width: 899px) {
+  .hero__kiebot-stage { justify-self: center; margin-inline: auto; }
+}
+
+@media (max-width: 767px) {
+  .hero__background-image { background-position: 62% center; }
+  .hero__background-shade { background: linear-gradient(180deg, rgba(4, 14, 31, .88), rgba(4, 14, 31, .58) 48%, rgba(4, 14, 31, .9)); }
+  .hero__kiebot-stage { height: clamp(260px, 78vw, 390px); }
 }
 
 /* Flat, ordered tool directory: keep the logos visible without tile or logo boxes. */

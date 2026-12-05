@@ -87,6 +87,7 @@ function CatalogueModuleCard({
       key={module.slug}
       type="button"
       className="catalogue-card"
+      data-cursor="Open"
       onClick={() => onSelect(module)}
       style={reduceMotion ? undefined : { x: driftX }}
       initial={reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96, rotateX: 5 }}

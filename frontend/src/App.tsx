@@ -19,6 +19,8 @@ import { Simulator } from './components/sections/Simulator'
 import { Tools } from './components/sections/Tools'
 import { BackgroundLayer } from './components/ui/BackgroundLayer'
 import { AssistantWidget } from './components/ui/AssistantWidget'
+import { Cursor } from './components/ui/Cursor'
+import { Preloader } from './components/ui/Preloader'
 import { ScrollProgressBar } from './components/ui/MotionBits'
 import { academy } from './content/academy'
 import { useRevealObserver } from './hooks/useMotion'
@@ -89,6 +91,9 @@ function Home() {
         <meta name="twitter:image" content="/og-image.png" />
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
+
+      <Preloader />
+      <Cursor />
 
       <a className="skip-link" href="#main">
         Skip to content

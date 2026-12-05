@@ -26,6 +26,7 @@ export function Certifications() {
           {academy.certifications.map((cert, index) => (
             <article
               className="cert-card"
+              data-cursor="Drag"
               key={cert.title}
               tabIndex={0}
               onPointerMove={(event) => {
