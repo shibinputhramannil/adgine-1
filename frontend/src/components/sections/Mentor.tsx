@@ -27,10 +27,10 @@ export function Mentor() {
               <span className="portrait-orbit portrait-orbit--one" aria-hidden="true" />
               <span className="portrait-orbit portrait-orbit--two" aria-hidden="true" />
               <img
-                src="/media/mentor-jothika-cutout.png"
+                src="/media/mentor-jothika-cutout.webp"
                 alt="Jothika VR, Digital Marketing Trainer at Adgine Creators Academy"
-                width={1024}
-                height={1536}
+                width={625}
+                height={900}
                 loading="lazy"
                 decoding="async"
               />

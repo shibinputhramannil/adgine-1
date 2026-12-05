@@ -1224,7 +1224,6 @@ button {
 
 .journey-card {
   position: sticky;
-  top: calc(92px + var(--i) * 14px);
   display: grid;
   grid-template-columns: minmax(90px, 0.3fr) minmax(0, 1fr) auto;
   align-items: center;
@@ -3028,7 +3027,7 @@ button {
   background:
     linear-gradient(90deg, rgba(4, 14, 31, 0.95) 0%, rgba(4, 14, 31, 0.82) 37%, rgba(4, 14, 31, 0.34) 72%, rgba(4, 14, 31, 0.22) 100%),
     linear-gradient(180deg, rgba(3, 12, 25, 0.25), rgba(3, 12, 25, 0.5)),
-    url('/media/hero-ai-laptop.png') 68% center / cover no-repeat,
+    url('/media/hero-ai-laptop.webp') 68% center / cover no-repeat,
     linear-gradient(180deg, #061625 0%, var(--navy) 55%, #04121f 100%);
 }
 
@@ -3052,7 +3051,7 @@ button {
   .hero {
     background:
       linear-gradient(180deg, rgba(4, 14, 31, 0.83) 0%, rgba(4, 14, 31, 0.62) 44%, rgba(4, 14, 31, 0.86) 100%),
-      url('/media/hero-ai-laptop.png') 68% center / cover no-repeat,
+      url('/media/hero-ai-laptop.webp') 68% center / cover no-repeat,
       linear-gradient(180deg, #061625 0%, var(--navy) 55%, #04121f 100%);
   }
 }
@@ -3110,17 +3109,7 @@ button {
   will-change: transform;
 }
 .preloader__mark { display: grid; justify-items: center; gap: .85rem; }
-.preloader-logo { width: clamp(72px, 10vw, 112px); overflow: visible; }
-.preloader-logo__path {
-  fill: none;
-  stroke: var(--cyan, #29c0ee);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 8px rgba(41, 192, 238, .55));
-}
-.preloader-logo__path:nth-child(2) { stroke: #1a82c4; }
-.preloader-logo__path:nth-child(3) { stroke: #8be9ff; }
+.preloader-logo { display: block; width: clamp(72px, 10vw, 112px); height: clamp(72px, 10vw, 112px); object-fit: contain; clip-path: inset(0 0 100% 0); filter: drop-shadow(0 0 12px rgba(41, 192, 238, .42)); }
 .preloader__wordmark { font: 800 .85rem/1 var(--font-display); letter-spacing: .28em; }
 .preloader__counter { color: rgba(245,248,252,.68); font: 500 .72rem/1 var(--font-mono); letter-spacing: .2em; }
 
@@ -5538,7 +5527,7 @@ body.menu-open .assistant-widget { display: none; }
 .hero__background-image {
   z-index: 0;
   opacity: .25;
-  background: url('/media/hero-ai-laptop.png') 68% center / cover no-repeat;
+  background: url('/media/hero-ai-laptop.webp') 68% center / cover no-repeat;
 }
 
 .hero__background-shade {

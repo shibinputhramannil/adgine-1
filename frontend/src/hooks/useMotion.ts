@@ -66,7 +66,7 @@ export function useRevealObserver() {
         if (!el.hasAttribute('data-reveal')) el.dataset.reveal = 'up'
       })
       document.querySelectorAll<HTMLElement>('main .section:not(.hero) .container').forEach((container) => {
-        container.querySelectorAll<HTMLElement>('article, .journey-card, .pdf-stat').forEach((card, index) => {
+        container.querySelectorAll<HTMLElement>('article:not(.journey-card), .pdf-stat').forEach((card, index) => {
           if (!card.hasAttribute('data-reveal')) {
             card.dataset.reveal = 'up'
             card.style.setProperty('--reveal-delay', `${(index % 7) * 55}ms`)

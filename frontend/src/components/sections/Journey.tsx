@@ -61,8 +61,7 @@ export function Journey() {
               <article
                 key={step.step}
                 className="journey-card"
-                data-reveal
-                style={{ '--i': index, '--reveal-delay': `${index * 70}ms` } as CSSProperties}
+                style={{ '--i': index } as CSSProperties}
               >
                 <span className="journey-card__num" aria-hidden="true">
                   0{index + 1}
