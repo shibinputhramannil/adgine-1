@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { academy } from '../../content/academy'
 import { ArrowRight } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
+import './gap-fix.css'
 
 export function Gap() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -31,7 +32,7 @@ export function Gap() {
         scrollTrigger: {
           trigger: stage,
           start: 'top 15%',
-          end: '+=120%',
+          end: '+=95%',
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,

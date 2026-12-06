@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Bot, Cpu, Sparkles, TrendingUp } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Activity, Bot, Cpu, Sparkles } from 'lucide-react'
 import gsap from 'gsap'
 import { simulateCampaign, type AdPlatform, type CampaignGoal } from '../../lib/simulator'
 import { ArrowUpRight } from '../ui/Icon'
 import { GoogleAdsIcon, MetaAdsIcon } from '../ui/BrandIcons'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
+import './simulator.css'
 
 const goals: CampaignGoal[] = ['Leads', 'Sales', 'Awareness']
 const platforms: { key: AdPlatform; label: string }[] = [
@@ -22,7 +23,6 @@ export function Simulator() {
   const [budget, setBudget] = useState(60000)
   const [audience, setAudience] = useState(600000)
   const [aiOptimized, setAiOptimized] = useState(true)
-  const gradientId = `spark-${useId().replace(/:/g, '')}`
 
   const metrics = useMemo(
     () => simulateCampaign({ goal, platform, budget, audience, aiOptimized }),
@@ -102,16 +102,31 @@ export function Simulator() {
     }
   }, [metrics])
 
-  const sparkPath = useMemo(() => {
-    const width = 360
-    const height = 84
-    const points = displayMetrics.curvePoints.map((val, index) => [
-      index * (width / (displayMetrics.curvePoints.length - 1)),
-      height - val * height,
-    ] as const)
-    const line = points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
-    return { line, area: `${line} L${width},${height} L0,${height} Z` }
-  }, [displayMetrics.curvePoints])
+  const funnel = useMemo(() => {
+    const steps = [
+      { key: 'imp', label: 'Impressions', value: metrics.impressions, shown: compact.format(metrics.impressions) },
+      { key: 'reach', label: 'Reach', value: metrics.reach, shown: compact.format(displayMetrics.reach) },
+      { key: 'clicks', label: 'Clicks', value: metrics.clicks, shown: compact.format(displayMetrics.clicks) },
+      { key: 'lpv', label: 'Landing views', value: metrics.landingViews, shown: compact.format(metrics.landingViews) },
+      { key: 'leads', label: goal === 'Sales' ? 'Conversions' : 'Leads', value: metrics.leads, shown: String(displayMetrics.leads) },
+    ]
+    const logs = steps.map((step) => Math.log10(Math.max(1, step.value)))
+    const hi = Math.max(...logs)
+    const lo = Math.min(...logs)
+    return steps.map((step, index) => ({
+      ...step,
+      width: hi === lo ? 100 : 14 + ((logs[index] - lo) / (hi - lo)) * 86,
+      rate: index === 0 ? null : Math.round((step.value / Math.max(1, steps[index - 1].value)) * 100),
+    }))
+  }, [metrics, displayMetrics.reach, displayMetrics.clicks, displayMetrics.leads, goal])
+
+  const curve = displayMetrics.curvePoints
+  const peakIndex = curve.reduce((best, value, index) => (value > curve[best] ? index : best), 0)
+  const ringLength = 2 * Math.PI * 26
+  const satCells = 20
+  const satLit = Math.round((displayMetrics.saturationPct / 100) * satCells)
+  const satZone = displayMetrics.saturationPct < 50 ? 'healthy' : displayMetrics.saturationPct < 75 ? 'watch' : 'high'
+  const satLabel = satZone === 'healthy' ? 'Healthy' : satZone === 'watch' ? 'Watch' : 'Saturated'
 
   const budgetPct = ((budget - 10000) / (250000 - 10000)) * 100
   const audiencePct = ((audience - 50000) / (2000000 - 50000)) * 100
@@ -235,69 +250,132 @@ export function Simulator() {
             </div>
           </div>
 
-          <div className="sim-panel sim-panel--futuristic" data-reveal="right" aria-live="polite">
-            <div className="sim-panel__top">
-              <span className="sim-panel__label">
-                {platform.toUpperCase()} · {goal.toUpperCase()} · {aiOptimized ? 'AI OPTIMIZED' : 'MANUAL'}
-              </span>
-              <span className="efficiency-pill">
-                <TrendingUp size={13} /> Efficiency {displayMetrics.efficiencyScore}/100
-              </span>
-            </div>
-
-            <div className="metric-grid">
-              <div className="metric">
-                <span className="metric__value">{compact.format(displayMetrics.reach)}</span>
-                <span className="metric__label">Est. Reach</span>
-              </div>
-              <div className="metric">
-                <span className="metric__value">{compact.format(displayMetrics.clicks)}</span>
-                <span className="metric__label">Clicks</span>
-              </div>
-              <div className="metric">
-                <span className="metric__value">{displayMetrics.ctr.toFixed(2)}%</span>
-                <span className="metric__label">CTR</span>
-              </div>
-              <div className="metric">
-                <span className="metric__value">{inr.format(displayMetrics.cpc)}</span>
-                <span className="metric__label">Est. CPC</span>
-              </div>
-              <div className="metric">
-                <span className="metric__value">{displayMetrics.leads}</span>
-                <span className="metric__label">
-                  {goal === 'Sales' ? 'Conversions' : 'Leads'} ({displayMetrics.confidenceLow}–{displayMetrics.confidenceHigh})
+          <div className="sx-panel" data-reveal="right" aria-live="polite">
+            <div className="sx-top">
+              <div className="sx-top__id">
+                <span className="sx-live">
+                  <i aria-hidden="true" /> Live model
+                </span>
+                <span className="sx-tag">
+                  {platform.toUpperCase()} · {goal.toUpperCase()} · {aiOptimized ? 'AI OPTIMIZED' : 'MANUAL'}
                 </span>
               </div>
-              <div className="metric">
-                <span className="metric__value">{displayMetrics.roas > 0 ? `${displayMetrics.roas.toFixed(2)}x` : `${displayMetrics.frequency.toFixed(2)}x`}</span>
-                <span className="metric__label">{displayMetrics.roas > 0 ? 'Est. ROAS' : 'Frequency'}</span>
+              <div className="sx-ring" aria-label={`Efficiency score ${displayMetrics.efficiencyScore} out of 100`}>
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle className="sx-ring__track" cx="32" cy="32" r="26" />
+                  <circle
+                    className="sx-ring__fill"
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    strokeDasharray={ringLength}
+                    strokeDashoffset={ringLength * (1 - displayMetrics.efficiencyScore / 100)}
+                  />
+                </svg>
+                <span className="sx-ring__num">{displayMetrics.efficiencyScore}</span>
+                <span className="sx-ring__cap">/100</span>
               </div>
             </div>
-            <p className="sim-panel__label">Demo — numbers are illustrative.</p>
 
-            <div className="sim-chart">
-              <div className="sim-chart__head">
-                <span>14-day AI learning &amp; delivery curve</span>
-                <span>Saturation {displayMetrics.saturationPct}% · Freq {displayMetrics.frequency.toFixed(2)}x</span>
+            <div className="sx-kpis">
+              <div className="sx-kpi">
+                <span className="sx-kpi__label">{goal === 'Sales' ? 'Conversions' : 'Leads'}</span>
+                <span className="sx-kpi__value sx-kpi__value--hero">{displayMetrics.leads}</span>
+                <span className="sx-kpi__sub">
+                  Range {displayMetrics.confidenceLow}–{displayMetrics.confidenceHigh}
+                </span>
               </div>
-              <svg viewBox="0 0 360 84" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#29c0ee" stopOpacity="0.45" />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d={sparkPath.area} fill={`url(#${gradientId})`} />
-                <path d={sparkPath.line} fill="none" stroke="#29c0ee" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
+              <div className="sx-kpi">
+                <span className="sx-kpi__label">{displayMetrics.roas > 0 ? 'Est. ROAS' : 'Frequency'}</span>
+                <span className="sx-kpi__value sx-kpi__value--hero">
+                  {displayMetrics.roas > 0 ? `${displayMetrics.roas.toFixed(2)}x` : `${displayMetrics.frequency.toFixed(2)}x`}
+                </span>
+                <span className="sx-kpi__sub">Freq {displayMetrics.frequency.toFixed(2)}x</span>
+              </div>
+              <div className="sx-kpi">
+                <span className="sx-kpi__label">CTR</span>
+                <span className="sx-kpi__value">{displayMetrics.ctr.toFixed(2)}%</span>
+                <span className="sx-kpi__sub">Click-through</span>
+              </div>
+              <div className="sx-kpi">
+                <span className="sx-kpi__label">Est. CPC</span>
+                <span className="sx-kpi__value">{inr.format(displayMetrics.cpc)}</span>
+                <span className="sx-kpi__sub">CPL {inr.format(metrics.cpl)}</span>
+              </div>
             </div>
 
-            <div className="sim-insight">
+            <div className="sx-card">
+              <div className="sx-card__head">
+                <span>
+                  <Activity size={13} aria-hidden="true" /> Conversion funnel
+                </span>
+                <span>Log scale</span>
+              </div>
+              <ul className="sx-funnel">
+                {funnel.map((step, index) => (
+                  <li key={step.key} className="sx-funnel__row">
+                    <span className="sx-funnel__label">{step.label}</span>
+                    <span className="sx-funnel__track">
+                      <span
+                        className="sx-funnel__bar"
+                        style={{ width: `${step.width}%`, '--n': index } as CSSProperties}
+                      />
+                    </span>
+                    <span className="sx-funnel__value">
+                      {step.shown}
+                      {step.rate !== null && <small>{step.rate}%</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="sx-split">
+              <div className="sx-card">
+                <div className="sx-card__head">
+                  <span>14-day delivery score</span>
+                  <span>Peak D{peakIndex + 1}</span>
+                </div>
+                <div className="sx-bars" aria-hidden="true">
+                  {curve.map((value, index) => (
+                    <span key={index} className={`sx-bars__col ${index === peakIndex ? 'is-peak' : ''}`}>
+                      <i style={{ height: `${Math.round(value * 100)}%` }} />
+                    </span>
+                  ))}
+                </div>
+                <div className="sx-bars__axis" aria-hidden="true">
+                  <span>D1</span>
+                  <span>D5</span>
+                  <span>D10</span>
+                  <span>D14</span>
+                </div>
+              </div>
+
+              <div className="sx-card">
+                <div className="sx-card__head">
+                  <span>Audience saturation</span>
+                  <span className={`sx-zone sx-zone--${satZone}`}>{satLabel}</span>
+                </div>
+                <div className="sx-sat__num">
+                  {displayMetrics.saturationPct}
+                  <small>%</small>
+                </div>
+                <div className={`sx-sat sx-sat--${satZone}`} aria-hidden="true">
+                  {Array.from({ length: satCells }, (_, index) => (
+                    <i key={index} className={index < satLit ? 'is-lit' : ''} />
+                  ))}
+                </div>
+                <p className="sx-sat__note">Frequency {displayMetrics.frequency.toFixed(2)}x</p>
+              </div>
+            </div>
+
+            <div className="sx-insight">
               <Bot size={16} aria-hidden="true" />
               <p>{displayMetrics.aiInsight}</p>
             </div>
 
-            <div className="sim-panel__foot">
+            <div className="sx-foot">
+              <span>Demo — numbers are illustrative.</span>
               <a className="btn btn--primary btn--sm" href="#enquire">
                 Master this in 3 months <ArrowUpRight size={15} />
               </a>

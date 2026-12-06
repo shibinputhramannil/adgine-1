@@ -1,0 +1,9 @@
+/* Remove the blank white wait after the pinned "gap" story:
+   content below now fades in quickly, without an expensive blur. */
+[data-reveal] {
+  filter: none !important;
+  transition-duration: 0.4s !important;
+}
+[data-reveal]:not(.is-visible) {
+  transform: translate3d(0, 14px, 0);
+}
