@@ -5753,109 +5753,63 @@ body.menu-open .assistant-widget { display: none; }
   }
 }
 
-/* Mobile boxes v2 */
-@media (max-width: 640px) {
-  .section { padding: 64px 0; }
-  .container { width: min(1180px, calc(100% - 32px)); }
-  .eyebrow { font-size: 11px; line-height: 1.5; letter-spacing: .18em; overflow-wrap: anywhere; }
-  .display, .section-title { font-size: clamp(2rem, 10.5vw, 3.4rem); line-height: 1.02; overflow-wrap: anywhere; word-break: break-word; }
-  .section-lead, .body-copy, .about-panel p, .mentor-card p, .faq-answer p, .enquiry-copy p, .simulator-copy p, .ai-lab-copy p { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
+/* Mobile fix v3 — written against the real class names.
+   Replaces the earlier "Mobile boxes v2" block, which targeted classes that do not exist. */
+@media (max-width: 900px) {
+  /* Two-column desktop layouts become one column */
+  .about-grid, .faq-grid, .ailab-grid, .sim-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .about-grid > *, .faq-grid > *, .ailab-grid > *, .sim-grid > * { min-width: 0; }
 
-  /* Hero */
-  .hero { min-height: auto; padding: 104px 0 40px; }
-  .hero__title { font-size: clamp(2.5rem, 13vw, 4.2rem); line-height: .95; overflow-wrap: anywhere; }
-  .hero__sub { font-size: 15px; line-height: 1.7; max-width: none; }
-  .hero__actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-  .hero__actions .btn, .hero__actions a, .hero__actions button { width: 100%; min-height: 48px; justify-content: center; }
-  .pdf-stats { grid-template-columns: 1fr !important; gap: 12px !important; }
-  .pdf-stat, .pdf-stat__box { min-height: auto !important; height: auto !important; }
-  .pdf-stat__box { padding: 18px 16px !important; border-radius: 18px; }
-  .pdf-stat__num { font-size: clamp(2rem, 10vw, 3rem); line-height: 1; }
-  .pdf-stat__label { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+  /* Careers: the orbit is desktop-only; show the card grid */
+  .career-orbit { display: none !important; }
+  .career-grid { display: grid; }
 
-  /* Generic boxes */
-  .about-panel, .bento-card, .journey-step, .course-carousel__card, .sim-panel, .sim-result, .ai-panel, .ai-output, .mentor__card, .cert-card, .career-card, .faq-item, .enquiry-form, .contact-card, .proof-card, .keycap-card, .keycap, .tool-chip-card, .module-card, .gap-card, .gap-panel {
-    width: 100% !important; max-width: 100% !important; min-height: auto !important; height: auto !important;
-    padding: 18px 16px !important; border-radius: 18px !important; overflow: visible;
+  /* The gap: stacked cards with a small round badge between them */
+  .gap-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .gap-story .gap-bridge { height: 64px; display: grid; place-items: center; }
+  .gap-story .gap-bridge::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+  .gap-story .gap-bridge__badge {
+    writing-mode: horizontal-tb; width: 64px; height: 64px; padding: .4rem; border-radius: 50%;
+    display: grid; place-items: center; background: #fff; color: var(--blue);
+    box-shadow: 0 10px 26px rgba(26, 130, 196, .22); -webkit-text-stroke: 0;
+    font: 500 .56rem/1.2 var(--font-mono); letter-spacing: .08em; white-space: normal; text-align: center;
   }
-  .about-grid, .bento-grid, .journey-grid, .mentor-grid, .cert-grid, .career-grid, .faq-list, .enquiry-grid, .footer__top, .sim-grid, .ai-grid, .keycap-grid, .tools-grid { gap: 12px !important; }
-  .bento-card h3, .journey-step h3, .course-carousel__card h3, .career-card h3, .cert-card h3, .about-panel h3, .mentor__card h3, .sim-panel h3, .ai-panel h3 { font-size: clamp(1.1rem, 5.2vw, 1.45rem); line-height: 1.15; overflow-wrap: anywhere; }
-  .bento-card p, .journey-step p, .career-card p, .cert-card p, .about-panel p, .faq-answer p, .sim-panel p, .ai-panel p, .mentor__card p { font-size: 15px; line-height: 1.75; overflow-wrap: anywhere; }
-
-  /* Gap */
-  .gap-story, .gap-stage { min-height: auto !important; height: auto !important; }
-  .gap-sticky, .gap-layout, .gap-panels { position: static !important; inset: auto !important; min-height: auto !important; height: auto !important; transform: none !important; display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; }
-  .gap-card, .gap-panel, .gap-copy, .gap-visual { position: static !important; transform: none !important; }
-
-  /* About keycaps */
-  .keycaps, .keycap-row { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; }
-  .keycap, .keycap-card { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; min-height: auto !important; }
-
-  /* Benefits */
-  .bento-grid { grid-template-columns: 1fr !important; }
-  .bento-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-
-  /* Journey */
-  .journey-grid, .journey-steps, .how-grid { grid-template-columns: 1fr !important; }
-  .journey-step { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
-  .journey-step__num, .step-num, .journey-step .num { position: static !important; transform: none !important; margin: 0 0 4px 0 !important; font-size: clamp(2.4rem, 12vw, 4rem) !important; line-height: .95; opacity: .35; }
-
-  /* Curriculum */
-  .catalogue-toolbar { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
-  .catalogue-tabs { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-  .catalogue-tab { min-height: 44px; white-space: nowrap; }
-  .course-carousel__viewport { padding-inline: 0; overflow-x: auto; }
-  .course-carousel__track { gap: 12px; }
-  .course-carousel__card { min-width: min(86vw, 320px) !important; max-width: min(86vw, 320px) !important; }
-  .course-carousel__card .btn, .course-carousel__card button { width: 100%; min-height: 48px; }
-
-  /* Simulator / AI Lab */
-  .sim-grid, .sim-results, .sim-metrics, .ai-grid, .ai-output__meta { grid-template-columns: 1fr !important; }
-  .sim-controls .btn, .sim-controls button, .sim-panel .btn, .sim-panel button, .ai-form .btn, .ai-form button, .ai-panel .btn, .ai-panel button { width: 100%; min-height: 48px; }
-  .ai-output { min-width: 0; overflow-wrap: anywhere; }
-
-  /* Tools */
-  .tools-grid, .tools-orbit, .tools-list { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; position: static !important; transform: none !important; }
-  .tool-chip, .tool-pill, .tools-item { width: 100% !important; max-width: 100% !important; min-width: 0 !important; min-height: 44px; padding: 10px 12px !important; border-radius: 14px !important; position: static !important; transform: none !important; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; }
-  .tools-visual, .orbit { height: auto !important; min-height: auto !important; position: static !important; }
-
-  /* Mentor */
-  .mentor-grid { grid-template-columns: 1fr !important; }
-  .mentor__card { display: flex !important; flex-direction: column !important; gap: 16px !important; align-items: stretch !important; }
-  .mentor__image, .mentor__image img, .mentor-photo img, .mentor-card img { width: 100% !important; height: auto !important; max-height: 380px; object-fit: cover; border-radius: 16px; position: static !important; }
-  .mentor-badge, .mentor__badge { position: static !important; transform: none !important; margin-top: 10px; max-width: 100%; }
-
-  /* Certifications */
-  .cert-grid { grid-template-columns: 1fr !important; }
-  .cert-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; position: relative; }
-  .cert-card__icon, .cert-badge { position: static !important; transform: none !important; margin: 0 0 6px 0 !important; }
-
-  /* Careers */
-  .career-grid, .careers-grid { grid-template-columns: 1fr !important; }
-  .career-card { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; text-align: left; }
-  .career-orbit, .careers-orbit { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; height: auto !important; min-height: auto !important; position: static !important; }
-  .career-orbit > *, .careers-orbit > * { position: static !important; transform: none !important; }
-
-  /* FAQ */
-  .faq-question { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 16px 0 !important; font-size: 16px; line-height: 1.45; text-align: left; }
-  .faq-question span, .faq-question strong { overflow-wrap: anywhere; }
-  .faq-answer { padding: 0 0 16px 0 !important; }
-
-  /* Enquiry */
-  .enquiry-grid { grid-template-columns: 1fr !important; }
-  .enquiry-form .btn, .enquiry-form button[type="submit"], .contact-card .btn, .contact-card a.btn { width: 100%; min-height: 48px; justify-content: center; }
-  .contact-card { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-  .contact-card a, .contact-card p { overflow-wrap: anywhere; word-break: break-word; }
-
-  /* Footer */
-  .footer__top { grid-template-columns: 1fr !important; gap: 20px !important; }
-  .footer__brand, .footer__col, .footer__links { min-width: 0; width: 100%; }
-  .footer__word { font-size: clamp(3rem, 18vw, 5.8rem) !important; line-height: .9; letter-spacing: -.04em; overflow-wrap: anywhere; }
-  .footer__bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .footer a { min-height: 44px; display: inline-flex; align-items: center; }
+  .gap-story .gap-bridge__logo { display: none; }
+  .gap-story .gap-card { transform: none; }
 }
-@media (max-width: 390px) {
-  .container { width: min(1180px, calc(100% - 28px)); }
-  .hero__title { font-size: clamp(2.3rem, 12.5vw, 3.8rem); }
-  .tools-grid, .tools-orbit, .tools-list { grid-template-columns: 1fr !important; }
+
+@media (max-width: 640px) {
+  /* Hero headline: "IMPRESSIONS" must fit on one line, never split mid-word */
+  .hero__title { font-size: min(9.8vw, 3.4rem); line-height: .98; overflow-wrap: normal; word-break: normal; }
+
+  /* About keycaps: one per row so the labels are readable */
+  .keyboard { grid-template-columns: minmax(0, 1fr); gap: .75rem; max-width: none; }
+  .keyboard .keycap { width: 100%; min-height: 84px; }
+
+  /* Simulator: the AI switch keeps its small size; the row wraps instead of overflowing */
+  .sim-ai-toggle { gap: .75rem; }
+  .sim-ai-toggle > div { min-width: 0; flex: 1 1 auto; }
+  .ai-switch { width: 48px; min-width: 48px; height: 26px; min-height: 26px; flex: 0 0 auto; }
+
+  /* AI Lab: channel buttons wrap, sample chips wrap */
+  .ai-channel-bar, .ai-samples { flex-wrap: wrap; }
+
+  /* Footer wordmark fits */
+  .footer__word { font-size: 17vw; }
+}
+
+/* Mobile fix v4: enquiry form and footer on tablet and phone */
+@media (max-width: 900px) {
+  .enquiry-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .enquiry-grid > * { min-width: 0; }
+  .enquiry-form { padding: clamp(1.1rem, 4vw, 1.6rem); }
+  .footer__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem 1.5rem; }
+  .footer__brand-col { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .form-field input, .form-field select, .form-field textarea { font-size: 16px; min-height: 48px; }
+  .enquiry-form .btn--primary { width: 100%; min-height: 52px; justify-content: center; }
+  .enquiry-copy .display { font-size: clamp(2rem, 9.5vw, 2.8rem); }
+  .enquiry-points li { align-items: flex-start; }
 }
