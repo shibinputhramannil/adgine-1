@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Activity, Bot, Cpu, Sparkles } from 'lucide-react'
+import { Cpu, Info, Sparkles } from 'lucide-react'
 import gsap from 'gsap'
 import { simulateCampaign, type AdPlatform, type CampaignGoal } from '../../lib/simulator'
 import { ArrowUpRight } from '../ui/Icon'
@@ -122,9 +122,6 @@ export function Simulator() {
 
   const curve = displayMetrics.curvePoints
   const peakIndex = curve.reduce((best, value, index) => (value > curve[best] ? index : best), 0)
-  const ringLength = 2 * Math.PI * 26
-  const satCells = 20
-  const satLit = Math.round((displayMetrics.saturationPct / 100) * satCells)
   const satZone = displayMetrics.saturationPct < 50 ? 'healthy' : displayMetrics.saturationPct < 75 ? 'watch' : 'high'
   const satLabel = satZone === 'healthy' ? 'Healthy' : satZone === 'watch' ? 'Watch' : 'Saturated'
 
@@ -251,109 +248,103 @@ export function Simulator() {
           </div>
 
           <div className="sx-panel" data-reveal="right" aria-live="polite">
-            <div className="sx-top">
-              <div className="sx-top__id">
-                <span className="sx-live">
-                  <i aria-hidden="true" /> Live model
-                </span>
-                <span className="sx-tag">
-                  {platform.toUpperCase()} · {goal.toUpperCase()} · {aiOptimized ? 'AI OPTIMIZED' : 'MANUAL'}
+            <header className="sx-head">
+              <div>
+                <p className="sx-title">Projected results</p>
+                <p className="sx-sub">
+                  {platforms.find((item) => item.key === platform)?.label} · {goal} · {aiOptimized ? 'AI optimised' : 'Manual bidding'}
+                </p>
+              </div>
+              <div className="sx-eff">
+                <span className="sx-eff__label">Efficiency score</span>
+                <strong className="sx-eff__num">
+                  {displayMetrics.efficiencyScore}
+                  <small>/100</small>
+                </strong>
+                <span className="sx-eff__bar" aria-hidden="true">
+                  <i style={{ width: `${displayMetrics.efficiencyScore}%` }} />
                 </span>
               </div>
-              <div className="sx-ring" aria-label={`Efficiency score ${displayMetrics.efficiencyScore} out of 100`}>
-                <svg viewBox="0 0 64 64" aria-hidden="true">
-                  <circle className="sx-ring__track" cx="32" cy="32" r="26" />
-                  <circle
-                    className="sx-ring__fill"
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    strokeDasharray={ringLength}
-                    strokeDashoffset={ringLength * (1 - displayMetrics.efficiencyScore / 100)}
-                  />
-                </svg>
-                <span className="sx-ring__num">{displayMetrics.efficiencyScore}</span>
-                <span className="sx-ring__cap">/100</span>
-              </div>
-            </div>
+            </header>
 
-            <div className="sx-kpis">
-              <div className="sx-kpi">
-                <span className="sx-kpi__label">{goal === 'Sales' ? 'Conversions' : 'Leads'}</span>
-                <span className="sx-kpi__value sx-kpi__value--hero">{displayMetrics.leads}</span>
-                <span className="sx-kpi__sub">
+            <dl className="sx-stats">
+              <div className="sx-stat sx-stat--main">
+                <dt>{goal === 'Sales' ? 'Conversions' : 'Leads'}</dt>
+                <dd>{displayMetrics.leads}</dd>
+                <span>
                   Range {displayMetrics.confidenceLow}–{displayMetrics.confidenceHigh}
                 </span>
               </div>
-              <div className="sx-kpi">
-                <span className="sx-kpi__label">{displayMetrics.roas > 0 ? 'Est. ROAS' : 'Frequency'}</span>
-                <span className="sx-kpi__value sx-kpi__value--hero">
-                  {displayMetrics.roas > 0 ? `${displayMetrics.roas.toFixed(2)}x` : `${displayMetrics.frequency.toFixed(2)}x`}
-                </span>
-                <span className="sx-kpi__sub">Freq {displayMetrics.frequency.toFixed(2)}x</span>
+              <div className="sx-stat">
+                <dt>{displayMetrics.roas > 0 ? 'ROAS' : 'Frequency'}</dt>
+                <dd>{displayMetrics.roas > 0 ? `${displayMetrics.roas.toFixed(2)}x` : `${displayMetrics.frequency.toFixed(2)}x`}</dd>
+                <span>Return on ad spend</span>
               </div>
-              <div className="sx-kpi">
-                <span className="sx-kpi__label">CTR</span>
-                <span className="sx-kpi__value">{displayMetrics.ctr.toFixed(2)}%</span>
-                <span className="sx-kpi__sub">Click-through</span>
+              <div className="sx-stat">
+                <dt>CTR</dt>
+                <dd>{displayMetrics.ctr.toFixed(2)}%</dd>
+                <span>Click-through rate</span>
               </div>
-              <div className="sx-kpi">
-                <span className="sx-kpi__label">Est. CPC</span>
-                <span className="sx-kpi__value">{inr.format(displayMetrics.cpc)}</span>
-                <span className="sx-kpi__sub">CPL {inr.format(metrics.cpl)}</span>
+              <div className="sx-stat">
+                <dt>CPC</dt>
+                <dd>{inr.format(displayMetrics.cpc)}</dd>
+                <span>Cost per lead {inr.format(metrics.cpl)}</span>
               </div>
-            </div>
+            </dl>
 
-            <div className="sx-card">
-              <div className="sx-card__head">
-                <span>
-                  <Activity size={13} aria-hidden="true" /> Conversion funnel
-                </span>
-                <span>Log scale</span>
+            <section className="sx-block" aria-label="Conversion funnel">
+              <div className="sx-block__head">
+                <h4>Conversion funnel</h4>
+                <span>Share of previous step</span>
               </div>
               <ul className="sx-funnel">
-                {funnel.map((step, index) => (
+                {funnel.map((step) => (
                   <li key={step.key} className="sx-funnel__row">
                     <span className="sx-funnel__label">{step.label}</span>
-                    <span className="sx-funnel__track">
-                      <span
-                        className="sx-funnel__bar"
-                        style={{ width: `${step.width}%`, '--n': index } as CSSProperties}
-                      />
+                    <span className="sx-funnel__track" aria-hidden="true">
+                      <i style={{ width: `${step.width}%` }} />
                     </span>
-                    <span className="sx-funnel__value">
-                      {step.shown}
-                      {step.rate !== null && <small>{step.rate}%</small>}
-                    </span>
+                    <span className="sx-funnel__value">{step.shown}</span>
+                    <span className="sx-funnel__rate">{step.rate === null ? '' : `${step.rate}%`}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
 
             <div className="sx-split">
-              <div className="sx-card">
-                <div className="sx-card__head">
-                  <span>14-day delivery score</span>
-                  <span>Peak D{peakIndex + 1}</span>
+              <section className="sx-block" aria-label="14-day delivery score">
+                <div className="sx-block__head">
+                  <h4>14-day delivery score</h4>
+                  <span>Peak: day {peakIndex + 1}</span>
                 </div>
-                <div className="sx-bars" aria-hidden="true">
-                  {curve.map((value, index) => (
-                    <span key={index} className={`sx-bars__col ${index === peakIndex ? 'is-peak' : ''}`}>
-                      <i style={{ height: `${Math.round(value * 100)}%` }} />
-                    </span>
-                  ))}
+                <div className="sx-chart" aria-hidden="true">
+                  <div className="sx-chart__y">
+                    <span>100</span>
+                    <span>50</span>
+                    <span>0</span>
+                  </div>
+                  <div className="sx-chart__plot">
+                    {curve.map((value, index) => (
+                      <span
+                        key={index}
+                        className={`sx-chart__col ${index === peakIndex ? 'is-peak' : ''}`}
+                        title={`Day ${index + 1}: ${Math.round(value * 100)}`}
+                      >
+                        <i style={{ height: `${Math.round(value * 100)}%` }} />
+                      </span>
+                    ))}
+                  </div>
+                  <div className="sx-chart__x">
+                    {curve.map((_, index) => (
+                      <span key={index}>{[0, 6, 13].includes(index) ? `D${index + 1}` : ''}</span>
+                    ))}
+                  </div>
                 </div>
-                <div className="sx-bars__axis" aria-hidden="true">
-                  <span>D1</span>
-                  <span>D5</span>
-                  <span>D10</span>
-                  <span>D14</span>
-                </div>
-              </div>
+              </section>
 
-              <div className="sx-card">
-                <div className="sx-card__head">
-                  <span>Audience saturation</span>
+              <section className="sx-block" aria-label="Audience saturation">
+                <div className="sx-block__head">
+                  <h4>Audience saturation</h4>
                   <span className={`sx-zone sx-zone--${satZone}`}>{satLabel}</span>
                 </div>
                 <div className="sx-sat__num">
@@ -361,18 +352,21 @@ export function Simulator() {
                   <small>%</small>
                 </div>
                 <div className={`sx-sat sx-sat--${satZone}`} aria-hidden="true">
-                  {Array.from({ length: satCells }, (_, index) => (
-                    <i key={index} className={index < satLit ? 'is-lit' : ''} />
-                  ))}
+                  <i style={{ width: `${displayMetrics.saturationPct}%` }} />
+                </div>
+                <div className="sx-sat__scale" aria-hidden="true">
+                  <span>0</span>
+                  <span>50</span>
+                  <span>100</span>
                 </div>
                 <p className="sx-sat__note">Frequency {displayMetrics.frequency.toFixed(2)}x</p>
-              </div>
+              </section>
             </div>
 
-            <div className="sx-insight">
-              <Bot size={16} aria-hidden="true" />
-              <p>{displayMetrics.aiInsight}</p>
-            </div>
+            <p className="sx-insight">
+              <Info size={15} aria-hidden="true" />
+              <span>{displayMetrics.aiInsight}</span>
+            </p>
 
             <div className="sx-foot">
               <span>Demo — numbers are illustrative.</span>
