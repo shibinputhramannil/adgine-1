@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { BarChart3, Bot, Layers, Link2, Mail, Palette, PenTool, Search, ShoppingBag, ShoppingCart, Tag, Users, Zap } from 'lucide-react'
 import { Counter } from '../ui/MotionBits'
 import { MagneticButton } from '../ui/MagneticButton'
 import { Compass } from '../ui/Icon'
@@ -17,14 +18,27 @@ import './hero-stack.css'
 
 const marqueePlatforms = [
   { label: 'GA4 Analytics', Icon: AnalyticsIcon },
+  { label: 'Canva', Icon: Palette },
   { label: 'Instagram', Icon: InstagramIcon },
+  { label: 'ChatGPT', Icon: Bot },
   { label: 'YouTube Studio', Icon: YouTubeIcon },
+  { label: 'Semrush', Icon: Search },
   { label: 'Google Search', Icon: GoogleGIcon },
+  { label: 'Photoshop', Icon: Layers },
   { label: 'LinkedIn', Icon: LinkedInIcon },
+  { label: 'Mailchimp', Icon: Mail },
   { label: 'X / Social', Icon: XSocialIcon },
+  { label: 'Illustrator', Icon: PenTool },
   { label: 'Google Ads', Icon: GoogleAdsIcon },
+  { label: 'Shopify', Icon: ShoppingBag },
   { label: 'Meta Ads', Icon: MetaAdsIcon },
+  { label: 'Zapier', Icon: Zap },
   { label: 'Gemini AI', Icon: GeminiAiIcon },
+  { label: 'Ahrefs', Icon: Link2 },
+  { label: 'Looker Studio', Icon: BarChart3 },
+  { label: 'HubSpot', Icon: Users },
+  { label: 'Tag Manager', Icon: Tag },
+  { label: 'WooCommerce', Icon: ShoppingCart },
 ]
 
 export function Hero() {
@@ -63,7 +77,7 @@ export function Hero() {
 
         <div className="stack-marquee" aria-label="Core stack platforms">
           <div className="stack-marquee__viewport">
-            <div className="stack-marquee__track">
+            <div className="stack-marquee__track" style={{ animationDuration: `${marqueePlatforms.length * 3.1}s` }}>
               {[...marqueePlatforms, ...marqueePlatforms].map(({ label, Icon }, index) => (
                 <span className="stack-marquee__pill" key={`${label}-${index}`}>
                   <Icon size={16} />
