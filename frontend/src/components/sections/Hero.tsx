@@ -41,6 +41,23 @@ const marqueePlatforms = [
   { label: 'WooCommerce', Icon: ShoppingCart },
 ]
 
+// Signature colour of each tool, so the chips read like the real apps.
+const toolColors: Record<string, string> = {
+  Canva: '#00c4cc',
+  ChatGPT: '#19c39b',
+  Semrush: '#ff642d',
+  Photoshop: '#31a8ff',
+  Mailchimp: '#ffe01b',
+  Illustrator: '#ff9a00',
+  Shopify: '#95bf47',
+  Zapier: '#ff4f00',
+  Ahrefs: '#4f8bff',
+  'Looker Studio': '#4285f4',
+  HubSpot: '#ff7a59',
+  'Tag Manager': '#5aa0f5',
+  WooCommerce: '#b886d6',
+}
+
 export function Hero() {
   return (
     <section className="hero" id="top">
@@ -80,7 +97,7 @@ export function Hero() {
             <div className="stack-marquee__track" style={{ animationDuration: `${marqueePlatforms.length * 3.1}s` }}>
               {[...marqueePlatforms, ...marqueePlatforms].map(({ label, Icon }, index) => (
                 <span className="stack-marquee__pill" key={`${label}-${index}`}>
-                  <Icon size={16} />
+                  <Icon size={16} style={toolColors[label] ? { color: toolColors[label] } : undefined} />
                   <span>{label}</span>
                 </span>
               ))}
