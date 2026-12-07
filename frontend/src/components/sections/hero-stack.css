@@ -1,0 +1,18 @@
+/* Hero tool strip: no outer box, no label. Just the tools gliding across. */
+.stack-marquee.stack-marquee {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+/* room for the gentle float and hover lift so nothing is clipped */
+.stack-marquee.stack-marquee .stack-marquee__viewport {
+  width: 100%;
+  padding-block: 0.6rem;
+}

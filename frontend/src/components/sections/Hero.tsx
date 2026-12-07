@@ -13,6 +13,7 @@ import {
   XSocialIcon,
   YouTubeIcon,
 } from '../ui/BrandIcons'
+import './hero-stack.css'
 
 const marqueePlatforms = [
   { label: 'GA4 Analytics', Icon: AnalyticsIcon },
@@ -61,7 +62,6 @@ export function Hero() {
         </div>
 
         <div className="stack-marquee" aria-label="Core stack platforms">
-          <div className="stack-marquee__label">CORE STACK</div>
           <div className="stack-marquee__viewport">
             <div className="stack-marquee__track">
               {[...marqueePlatforms, ...marqueePlatforms].map(({ label, Icon }, index) => (
