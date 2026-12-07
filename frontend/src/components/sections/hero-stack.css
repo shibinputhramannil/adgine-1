@@ -20,7 +20,7 @@
 /* Phones / touch: the mobile performance pass switched the chips' gentle float
    off and a tap left the strip "hovered" (paused). Bring both back, but only
    for phones; desktop is untouched. The float is transform-only, so it is cheap. */
-@media (prefers-reduced-motion: no-preference) and ((max-width: 900px), (hover: none)) {
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px), (prefers-reduced-motion: no-preference) and (hover: none) {
   .stack-marquee .stack-marquee__track,
   .stack-marquee:hover .stack-marquee__track {
     animation-play-state: running !important;
