@@ -1,0 +1,12 @@
+/* Mentor portrait: the cut-out photo is cropped at the bottom and left edge,
+   which showed as a hard "box". Fade those edges into the background. */
+.portrait-wrap .portrait-stage img {
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.6) 92%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 4%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 80%, rgba(0, 0, 0, 0.6) 92%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 4%, #000 100%);
+  mask-composite: intersect;
+}

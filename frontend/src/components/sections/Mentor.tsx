@@ -1,6 +1,7 @@
 import { Globe2, Sparkles } from 'lucide-react'
 import { academy } from '../../content/academy'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
+import './mentor-fix.css'
 
 export function Mentor() {
   return (
