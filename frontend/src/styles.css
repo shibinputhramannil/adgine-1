@@ -5835,6 +5835,12 @@ body.menu-open .assistant-widget { display: none; }
   }
 }
 
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .cursor-layer {
+    display: none !important;
+  }
+}
+
 /* Smart-hide floating navbar: hides on scroll down, reveals on scroll up */
 .nav {
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
