@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUpRight, Bot, Send, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, Send, Sparkles, X } from 'lucide-react'
+import './assistant-fix.css'
 import { academy } from '../../content/academy'
 
 type ChatMessage = { id: number; role: 'assistant' | 'user'; text: string }
@@ -72,7 +73,7 @@ export function AssistantWidget() {
       {open && (
         <section className="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title">
           <header className="assistant-panel__head">
-            <span className="assistant-panel__avatar"><Bot size={21} aria-hidden="true" /></span>
+            <span className="assistant-panel__avatar"><Sparkles size={21} aria-hidden="true" /></span>
             <div className="assistant-panel__identity">
               <h2 id="assistant-title">Adgine Assistant</h2>
               <p><span className="assistant-panel__online" /> Course &amp; programme guide</p>
@@ -127,8 +128,8 @@ export function AssistantWidget() {
         aria-label={open ? 'Close Adgine assistant' : 'Open Adgine assistant'}
         onClick={() => setOpen((current) => !current)}
       >
-        {open ? <X size={21} /> : <Bot size={22} />}
-        {!open && <span>Ask Adgine</span>}
+        {open ? <X size={21} /> : <Sparkles className="assistant-launcher__spark" size={22} aria-hidden="true" />}
+        {!open && <span className="assistant-launcher__label">Ask Adgine</span>}
       </button>
     </div>
   )

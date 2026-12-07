@@ -1,0 +1,61 @@
+/* "Ask Adgine" launcher: standard AI sparkle icon, a periodic shine sweep,
+   a slow colour drift, and a compact icon-only form on small phones. */
+.assistant-launcher {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(120deg, #18a9d9, #3758dc 45%, #7a55e8 75%, #18a9d9);
+  background-size: 220% 100%;
+  animation: assistantDrift 9s ease-in-out infinite alternate;
+}
+
+/* light sweep, transform only */
+.assistant-launcher:not(.assistant-launcher--open)::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: assistantShine 5s ease-in-out 1.2s infinite;
+}
+
+.assistant-launcher__spark { flex: 0 0 auto; animation: assistantTwinkle 3.2s ease-in-out infinite; }
+
+@keyframes assistantDrift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes assistantShine {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  28%, 100% { transform: translateX(380%) skewX(-18deg); }
+}
+
+@keyframes assistantTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.14) rotate(12deg); }
+}
+
+/* phones: safe-area aware, larger touch target; icon only on very small screens */
+@media (max-width: 560px) {
+  .assistant-widget {
+    right: 0.9rem !important;
+    bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .assistant-launcher { min-height: 52px; padding: 0.7rem 1rem; }
+}
+
+@media (max-width: 400px) {
+  .assistant-launcher:not(.assistant-launcher--open) { width: 54px; min-height: 54px; padding: 0; }
+  .assistant-launcher__label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-launcher, .assistant-launcher__spark,
+  .assistant-launcher:not(.assistant-launcher--open)::after { animation: none; }
+}
