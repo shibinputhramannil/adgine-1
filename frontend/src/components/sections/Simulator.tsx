@@ -328,7 +328,7 @@ export function Simulator() {
               <div className="sx-stat">
                 <dt>CPC</dt>
                 <dd>{inr.format(displayMetrics.cpc)}</dd>
-                <span>Cost per lead {inr.format(metrics.cpl)}</span>
+                <span>{goal === 'Sales' ? 'Cost per conversion' : 'Cost per lead'} {inr.format(metrics.cpl)}</span>
               </div>
             </dl>
 

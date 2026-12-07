@@ -159,7 +159,9 @@ export function Tools() {
               <header className="tool-cluster__head">
                 <span className="tool-cluster__index">+</span>
                 <div className="tool-cluster__copy"><h3>More in the toolkit</h3></div>
-                <span className="tool-cluster__count">{String(extraTools.length).padStart(2, '0')} tools</span>
+                <span className="tool-cluster__count">
+                  {String(extraTools.length).padStart(2, '0')} {extraTools.length === 1 ? 'tool' : 'tools'}
+                </span>
               </header>
               <div className="tool-brand-grid">
                 {extraTools.map((tool, index) => <ToolTile key={tool} name={tool} index={index} />)}

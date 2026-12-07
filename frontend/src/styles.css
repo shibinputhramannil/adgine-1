@@ -5220,7 +5220,8 @@ html.custom-cursor-active * { cursor: none !important; }
   .nav--scrolled .nav__inner { min-height: 58px; }
   .nav__links { display: none !important; }
   .nav__toggle { display: inline-flex; margin-left: 0; }
-  .nav__cta { margin-left: auto; padding: .7rem .85rem; font-size: .74rem; white-space: nowrap; }
+  .nav__cta,
+  .nav .nav__cta { margin-left: auto; padding: .7rem .85rem; font-size: .74rem; white-space: nowrap; }
   .nav__cta .btn__icon { display: none; }
   .nav .brand { min-width: 0; flex: 0 1 auto; }
   .nav .brand img { max-width: min(34vw, 150px); height: 34px; }
@@ -5812,4 +5813,24 @@ body.menu-open .assistant-widget { display: none; }
   .enquiry-form .btn--primary { width: 100%; min-height: 52px; justify-content: center; }
   .enquiry-copy .display { font-size: clamp(2rem, 9.5vw, 2.8rem); }
   .enquiry-points li { align-items: flex-start; }
+}
+
+/* Safe polish fixes: contrast, select arrow, and footer clearance */
+.section--paper-deep .tools-note {
+  color: var(--muted-light);
+}
+
+.form-field select {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.footer__bottom {
+  padding-right: 10.5rem;
+}
+
+@media (max-width: 560px) {
+  .footer__bottom {
+    padding-right: 4.5rem;
+  }
 }

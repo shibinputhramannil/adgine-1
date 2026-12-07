@@ -128,10 +128,10 @@ export function Hero() {
           <div className="pdf-stat">
             <div className="pdf-stat__box">
               <span className="pdf-stat__num">
-                <Counter value={20} suffix="+" />
+                <Counter value={14} />
               </span>
             </div>
-            <h2 className="pdf-stat__label">Advanced modules</h2>
+            <h2 className="pdf-stat__label">Curriculum modules</h2>
           </div>
         </div>
       </div>

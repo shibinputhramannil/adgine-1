@@ -29,7 +29,6 @@ export function Certifications() {
           {academy.certifications.map((cert, index) => (
             <article
               className={`cert-card${index === 1 ? ' cert-card--featured' : ''}`}
-              data-cursor="View"
               data-reveal
               key={cert.title}
               style={{ '--reveal-delay': `${index * 120}ms` } as CSSProperties}
