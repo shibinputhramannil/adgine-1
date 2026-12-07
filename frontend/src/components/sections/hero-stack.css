@@ -16,3 +16,19 @@
   width: 100%;
   padding-block: 0.6rem;
 }
+
+/* Phones / touch: the mobile performance pass switched the chips' gentle float
+   off and a tap left the strip "hovered" (paused). Bring both back, but only
+   for phones; desktop is untouched. The float is transform-only, so it is cheap. */
+@media (prefers-reduced-motion: no-preference) and ((max-width: 900px), (hover: none)) {
+  .stack-marquee .stack-marquee__track,
+  .stack-marquee:hover .stack-marquee__track {
+    animation-play-state: running !important;
+  }
+
+  .stack-marquee .stack-marquee__pill {
+    animation: pillBob 3.6s ease-in-out infinite !important;
+  }
+  .stack-marquee .stack-marquee__pill:nth-child(3n + 2) { animation-delay: -1.2s !important; }
+  .stack-marquee .stack-marquee__pill:nth-child(3n) { animation-delay: -2.4s !important; }
+}
