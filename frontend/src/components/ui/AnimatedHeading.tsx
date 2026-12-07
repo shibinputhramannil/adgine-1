@@ -1,4 +1,5 @@
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactNode } from 'react'
+import './shine.css'
 
 type AnimatedHeadingProps = {
   as?: 'h1' | 'h2'

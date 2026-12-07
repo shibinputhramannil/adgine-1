@@ -1,0 +1,81 @@
+/* Shine: a soft light sweep that glides across the big headlines.
+   Hero lines sweep as a whole; section headlines sweep letter by letter.
+   Off on phones/touch and for reduced motion. */
+
+/* ---------- hero headline ---------- */
+h1.hero__title.hero__title--opening .hero__title-first {
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(41, 192, 238, 0.95) 50%, transparent 62%) 100% 0 / 260% 100% no-repeat,
+    linear-gradient(#f5f8fc, #f5f8fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both,
+    shineHero 7s ease-in-out 1.8s infinite;
+}
+
+h1.hero__title.hero__title--opening .hero__title-gradient {
+  background:
+    linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.92) 50%, transparent 62%) 100% 0 / 260% 100% no-repeat,
+    var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both,
+    shineHero 7s ease-in-out 2.3s infinite;
+}
+
+@keyframes shineHero {
+  0% { background-position: 100% 0, 0 0; }
+  22%, 100% { background-position: 0% 0, 0 0; }
+}
+
+/* ---------- section headlines (gradient line, per letter) ---------- */
+.grad-text { --shine: rgba(255, 255, 255, 0.9); }
+.section--light .grad-text { --shine: rgba(255, 255, 255, 0.55); }
+
+[data-reveal].is-visible .grad-text .letter-stagger__char,
+.letter-stagger.is-visible .grad-text .letter-stagger__char {
+  background:
+    linear-gradient(105deg, transparent 32%, var(--shine) 50%, transparent 68%) 100% 0 / 320% 100% no-repeat,
+    var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shineChar 7s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index, 0) * 55ms + 1.4s);
+}
+
+@keyframes shineChar {
+  0% { background-position: 100% 0, 0 0; }
+  8%, 100% { background-position: 0% 0, 0 0; }
+}
+
+@media (max-width: 900px), (hover: none) {
+  h1.hero__title.hero__title--opening .hero__title-first {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  }
+  h1.hero__title.hero__title--opening .hero__title-gradient {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+  }
+  [data-reveal].is-visible .grad-text .letter-stagger__char,
+  .letter-stagger.is-visible .grad-text .letter-stagger__char {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1.hero__title.hero__title--opening .hero__title-first,
+  h1.hero__title.hero__title--opening .hero__title-gradient { animation: none; }
+  [data-reveal].is-visible .grad-text .letter-stagger__char,
+  .letter-stagger.is-visible .grad-text .letter-stagger__char { animation: none !important; }
+}
