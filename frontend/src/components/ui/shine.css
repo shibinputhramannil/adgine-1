@@ -12,7 +12,7 @@ h1.hero__title.hero__title--opening .hero__title-first {
   -webkit-text-fill-color: transparent;
   animation:
     heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both,
-    shineHero 7s ease-in-out 1.8s infinite;
+    shineHero 11s ease-in-out 1.8s infinite;
 }
 
 h1.hero__title.hero__title--opening .hero__title-gradient {
@@ -24,12 +24,12 @@ h1.hero__title.hero__title--opening .hero__title-gradient {
   -webkit-text-fill-color: transparent;
   animation:
     heroLineOpen 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both,
-    shineHero 7s ease-in-out 2.3s infinite;
+    shineHero 11s ease-in-out 2.3s infinite;
 }
 
 @keyframes shineHero {
   0% { background-position: 100% 0, 0 0; }
-  22%, 100% { background-position: 0% 0, 0 0; }
+  28%, 100% { background-position: 0% 0, 0 0; }
 }
 
 /* ---------- section headlines (gradient line, per letter) ---------- */
@@ -43,13 +43,13 @@ h1.hero__title.hero__title--opening .hero__title-gradient {
     var(--grad);
   -webkit-background-clip: text;
   background-clip: text;
-  animation: shineChar 7s ease-in-out infinite;
-  animation-delay: calc(var(--letter-index, 0) * 55ms + 1.4s);
+  animation: shineChar 11s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index, 0) * 80ms + 1.4s);
 }
 
 @keyframes shineChar {
   0% { background-position: 100% 0, 0 0; }
-  8%, 100% { background-position: 0% 0, 0 0; }
+  11%, 100% { background-position: 0% 0, 0 0; }
 }
 
 @media (max-width: 900px), (hover: none) {
