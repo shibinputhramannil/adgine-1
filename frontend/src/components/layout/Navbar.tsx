@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Close, Menu } from '../ui/Icon'
 
 const links = [
@@ -12,14 +12,28 @@ const links = [
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
+  const lastScrollY = useRef(0)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    lastScrollY.current = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      if (open || y <= 80) {
+        setHidden(false)
+      } else {
+        const delta = y - lastScrollY.current
+        if (delta > 6) setHidden(true)
+        else if (delta < -4) setHidden(false)
+      }
+      lastScrollY.current = y
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [open])
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
@@ -37,7 +51,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+      <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${hidden && !open ? 'nav--hidden' : ''}`}>
         <div className="container nav__inner">
           <a className="brand brand--glass" href="#top" aria-label="Adgine Creators Academy — back to top">
             <img src="/brand/logo-nav.webp" alt="Adgine Creators Academy" width={480} height={177} />
