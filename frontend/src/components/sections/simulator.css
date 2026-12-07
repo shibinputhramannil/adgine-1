@@ -298,3 +298,108 @@
 @media (prefers-reduced-motion: reduce) {
   .sx-funnel__track i, .sx-sat i { transition: none; }
 }
+
+/* ---------- motion (transform / opacity only) ---------- */
+.sx-chart__plot { position: relative; }
+
+.sx-chart__trend {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sx-chart__trend path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.sx-chart__trend { clip-path: inset(-10% 100% -10% 0); }
+.sx-panel.is-visible .sx-chart__trend { animation: sxDraw 1.5s 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+
+@keyframes sxDraw { to { clip-path: inset(-10% 0 -10% 0); } }
+
+/* column value label on hover */
+.sx-chart__col { position: relative; cursor: default; }
+
+.sx-chart__col::after {
+  content: attr(data-v);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--h, 0%) + 6px);
+  transform: translate(-50%, 4px);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #0b2a4a;
+  border: 1px solid rgba(41, 192, 238, 0.45);
+  font: 600 0.58rem/1 var(--font-mono);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 2;
+}
+
+.sx-chart__col:hover::after { opacity: 1; transform: translate(-50%, 0); }
+.sx-chart__col:hover i { background: var(--cyan); }
+
+/* staggered rise-in once the panel is on screen */
+.sx-stat, .sx-funnel__row { opacity: 0; transform: translateY(10px); }
+
+.sx-panel.is-visible .sx-stat,
+.sx-panel.is-visible .sx-funnel__row {
+  animation: sxRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.sx-panel.is-visible .sx-stat:nth-child(2) { animation-delay: 0.08s; }
+.sx-panel.is-visible .sx-stat:nth-child(3) { animation-delay: 0.16s; }
+.sx-panel.is-visible .sx-stat:nth-child(4) { animation-delay: 0.24s; }
+.sx-panel.is-visible .sx-funnel__row:nth-child(1) { animation-delay: 0.2s; }
+.sx-panel.is-visible .sx-funnel__row:nth-child(2) { animation-delay: 0.28s; }
+.sx-panel.is-visible .sx-funnel__row:nth-child(3) { animation-delay: 0.36s; }
+.sx-panel.is-visible .sx-funnel__row:nth-child(4) { animation-delay: 0.44s; }
+.sx-panel.is-visible .sx-funnel__row:nth-child(5) { animation-delay: 0.52s; }
+
+@keyframes sxRise { to { opacity: 1; transform: none; } }
+
+/* number / bar updates stay smooth */
+.sx-eff__bar i, .sx-sat i { transition: width 0.25s linear; }
+.sx-funnel__track i { transition: none; }
+
+/* ---------- learning signal + method note ---------- */
+.sx-block__head--sub { margin: 1.1rem 0 0.55rem; }
+.sx-sat--signal { margin-top: 0; }
+.sx-sat--signal i { background: var(--cyan); }
+
+.sx-method {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.9rem;
+  font-size: 0.74rem;
+  color: rgba(228, 241, 255, 0.62);
+}
+
+.sx-method summary {
+  cursor: pointer;
+  width: fit-content;
+  font: 500 0.62rem/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(228, 241, 255, 0.7);
+}
+
+.sx-method summary:hover { color: var(--cyan); }
+.sx-method summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+
+.sx-method ul { margin: 0.7rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-stat, .sx-funnel__row { opacity: 1; transform: none; animation: none !important; }
+  .sx-chart__trend { clip-path: none; animation: none !important; }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Cpu, Info, Sparkles } from 'lucide-react'
+import { useInView } from '../../hooks/useMotion'
 import gsap from 'gsap'
 import { simulateCampaign, type AdPlatform, type CampaignGoal } from '../../lib/simulator'
 import { ArrowUpRight } from '../ui/Icon'
@@ -28,12 +29,28 @@ export function Simulator() {
     () => simulateCampaign({ goal, platform, budget, audience, aiOptimized }),
     [goal, platform, budget, audience, aiOptimized],
   )
-  const [displayMetrics, setDisplayMetrics] = useState(metrics)
-  const displayMetricsRef = useRef(metrics)
+  const { ref: panelRef, inView } = useInView<HTMLDivElement>({ threshold: 0.2 })
+  // Start from zero so the panel "boots up" the first time it scrolls into view.
+  const zeroMetrics = useMemo(
+    () => ({
+      ...metrics,
+      reach: 0, clicks: 0, ctr: 0, cpc: 0, cpm: 0, cpl: 0, leads: 0, roas: 0, impressions: 0, landingViews: 0,
+      frequency: 0, saturationPct: 0, learningPct: 0, weeklyConversions: 0, efficiencyScore: 0,
+      confidenceLow: 0, confidenceHigh: 0, curvePoints: metrics.curvePoints.map(() => 0),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  const [displayMetrics, setDisplayMetrics] = useState(zeroMetrics)
+  const displayMetricsRef = useRef(zeroMetrics)
+  const firstRunRef = useRef(true)
   const metricTweenRef = useRef<gsap.core.Timeline | null>(null)
 
   useEffect(() => {
+    if (!inView) return
     metricTweenRef.current?.kill()
+    const first = firstRunRef.current
+    firstRunRef.current = false
     const from = displayMetricsRef.current
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reducedMotion) {
@@ -44,6 +61,12 @@ export function Simulator() {
 
     const values = {
       reach: from.reach,
+      impressions: from.impressions,
+      landingViews: from.landingViews,
+      cpm: from.cpm,
+      cpl: from.cpl,
+      learningPct: from.learningPct,
+      weeklyConversions: from.weeklyConversions,
       clicks: from.clicks,
       ctr: from.ctr,
       cpc: from.cpc,
@@ -61,6 +84,12 @@ export function Simulator() {
         const next = {
           ...metrics,
           reach: Math.round(values.reach),
+          impressions: Math.round(values.impressions),
+          landingViews: Math.round(values.landingViews),
+          cpm: values.cpm,
+          cpl: Math.round(values.cpl),
+          learningPct: Math.round(values.learningPct),
+          weeklyConversions: Math.round(values.weeklyConversions),
           clicks: Math.round(values.clicks),
           ctr: values.ctr,
           cpc: values.cpc,
@@ -80,6 +109,12 @@ export function Simulator() {
 
     timeline.to(values, {
       reach: metrics.reach,
+      impressions: metrics.impressions,
+      landingViews: metrics.landingViews,
+      cpm: metrics.cpm,
+      cpl: metrics.cpl,
+      learningPct: metrics.learningPct,
+      weeklyConversions: metrics.weeklyConversions,
       clicks: metrics.clicks,
       ctr: metrics.ctr,
       cpc: metrics.cpc,
@@ -90,37 +125,42 @@ export function Simulator() {
       frequency: metrics.frequency,
       efficiencyScore: metrics.efficiencyScore,
       saturationPct: metrics.saturationPct,
-      duration: 0.5,
-      ease: 'power2.out',
+      duration: first ? 1.4 : 0.5,
+      ease: first ? 'expo.out' : 'power2.out',
     }, 0)
     curve.forEach((point, index) => {
-      timeline.to(point, { value: metrics.curvePoints[index], duration: 0.5, ease: 'power2.out' }, 0)
+      timeline.to(point, { value: metrics.curvePoints[index], duration: first ? 1.2 : 0.5, ease: first ? 'expo.out' : 'power2.out' }, first ? index * 0.04 : 0)
     })
     metricTweenRef.current = timeline
     return () => {
       timeline.kill()
     }
-  }, [metrics])
+  }, [metrics, inView])
 
   const funnel = useMemo(() => {
+    const d = displayMetrics
     const steps = [
-      { key: 'imp', label: 'Impressions', value: metrics.impressions, shown: compact.format(metrics.impressions) },
-      { key: 'reach', label: 'Reach', value: metrics.reach, shown: compact.format(displayMetrics.reach) },
-      { key: 'clicks', label: 'Clicks', value: metrics.clicks, shown: compact.format(displayMetrics.clicks) },
-      { key: 'lpv', label: 'Landing views', value: metrics.landingViews, shown: compact.format(metrics.landingViews) },
-      { key: 'leads', label: goal === 'Sales' ? 'Conversions' : 'Leads', value: metrics.leads, shown: String(displayMetrics.leads) },
+      { key: 'imp', label: 'Impressions', value: d.impressions },
+      { key: 'reach', label: 'Reach', value: d.reach },
+      { key: 'clicks', label: 'Clicks', value: d.clicks },
+      { key: 'lpv', label: 'Landing views', value: d.landingViews },
+      { key: 'leads', label: goal === 'Sales' ? 'Conversions' : 'Leads', value: d.leads },
     ]
     const logs = steps.map((step) => Math.log10(Math.max(1, step.value)))
-    const hi = Math.max(...logs)
-    const lo = Math.min(...logs)
+    const top = Math.max(...logs)
+    const bottom = Math.min(...logs, 0)
     return steps.map((step, index) => ({
       ...step,
-      width: hi === lo ? 100 : 14 + ((logs[index] - lo) / (hi - lo)) * 86,
-      rate: index === 0 ? null : Math.round((step.value / Math.max(1, steps[index - 1].value)) * 100),
+      shown: step.value >= 1000 ? compact.format(step.value) : String(step.value),
+      width: step.value <= 0 || top === bottom ? 0 : 14 + ((logs[index] - bottom) / (top - bottom)) * 86,
+      rate: index === 0 || steps[index - 1].value <= 0 ? null : Math.round((step.value / steps[index - 1].value) * 100),
     }))
-  }, [metrics, displayMetrics.reach, displayMetrics.clicks, displayMetrics.leads, goal])
+  }, [displayMetrics, goal])
 
   const curve = displayMetrics.curvePoints
+  const trendPath = curve
+    .map((value, index) => `${index === 0 ? 'M' : 'L'}${(((index + 0.5) / curve.length) * 100).toFixed(2)},${(100 - value * 100).toFixed(2)}`)
+    .join(' ')
   const peakIndex = curve.reduce((best, value, index) => (value > curve[best] ? index : best), 0)
   const satZone = displayMetrics.saturationPct < 50 ? 'healthy' : displayMetrics.saturationPct < 75 ? 'watch' : 'high'
   const satLabel = satZone === 'healthy' ? 'Healthy' : satZone === 'watch' ? 'Watch' : 'Saturated'
@@ -247,7 +287,7 @@ export function Simulator() {
             </div>
           </div>
 
-          <div className="sx-panel" data-reveal="right" aria-live="polite">
+          <div ref={panelRef} className="sx-panel" data-reveal="right" aria-live="polite">
             <header className="sx-head">
               <div>
                 <p className="sx-title">Projected results</p>
@@ -328,11 +368,15 @@ export function Simulator() {
                       <span
                         key={index}
                         className={`sx-chart__col ${index === peakIndex ? 'is-peak' : ''}`}
-                        title={`Day ${index + 1}: ${Math.round(value * 100)}`}
+                        data-v={Math.round(value * 100)}
+                        style={{ '--h': `${Math.round(value * 100)}%`, '--n': index } as CSSProperties}
                       >
                         <i style={{ height: `${Math.round(value * 100)}%` }} />
                       </span>
                     ))}
+                    <svg className="sx-chart__trend" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path d={trendPath} pathLength={1} />
+                    </svg>
                   </div>
                   <div className="sx-chart__x">
                     {curve.map((_, index) => (
@@ -360,6 +404,13 @@ export function Simulator() {
                   <span>100</span>
                 </div>
                 <p className="sx-sat__note">Frequency {displayMetrics.frequency.toFixed(2)}x</p>
+                <div className="sx-block__head sx-block__head--sub">
+                  <h4>AI learning signal</h4>
+                  <span>~{displayMetrics.weeklyConversions} conv / week</span>
+                </div>
+                <div className="sx-sat sx-sat--signal" aria-hidden="true">
+                  <i style={{ width: `${displayMetrics.learningPct}%` }} />
+                </div>
               </section>
             </div>
 
@@ -367,6 +418,17 @@ export function Simulator() {
               <Info size={15} aria-hidden="true" />
               <span>{displayMetrics.aiInsight}</span>
             </p>
+
+            <details className="sx-method">
+              <summary>How these numbers are calculated</summary>
+              <ul>
+                <li>CPM rises with the log of spend and when the audience pool is small (auction pressure).</li>
+                <li>Reach follows a Poisson random-exposure curve, so frequency and coverage emerge from spend and pool size.</li>
+                <li>CTR and conversion rate decay once average frequency passes about 2.</li>
+                <li>AI-bidding gains scale with conversion volume: ~50 conversions a week unlocks the full effect.</li>
+                <li>Lead range is an 80% interval from Poisson noise plus model error.</li>
+              </ul>
+            </details>
 
             <div className="sx-foot">
               <span>Demo — numbers are illustrative.</span>

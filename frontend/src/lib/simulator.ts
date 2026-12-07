@@ -15,12 +15,17 @@ export interface CampaignMetrics {
   landingViews: number
   ctr: number
   cpc: number
+  cpm: number
   cpl: number
   leads: number
   roas: number
   impressions: number
   frequency: number
+  /** Share of the audience pool already reached (0–100). */
   saturationPct: number
+  /** How much conversion data the ad platform gets to learn from (0–100). */
+  learningPct: number
+  weeklyConversions: number
   efficiencyScore: number
   confidenceLow: number
   confidenceHigh: number
@@ -28,103 +33,149 @@ export interface CampaignMetrics {
   curvePoints: number[]
 }
 
-const PLATFORM_MODEL = {
-  Meta: { cpm: 132, baseCtr: 1.72, cvr: 0.064, avgOrder: 1480, lpvRate: 0.84 },
-  Google: { cpm: 204, baseCtr: 2.48, cvr: 0.076, avgOrder: 1950, lpvRate: 0.91 },
-  Omni: { cpm: 162, baseCtr: 2.15, cvr: 0.074, avgOrder: 1760, lpvRate: 0.88 },
+/*
+ * Campaign model (illustrative, calibrated to typical Indian education / services accounts).
+ *
+ *  1. Auction pressure   – CPM rises with the log of spend and when the audience is small.
+ *  2. Reach              – random-exposure (Poisson) model:  reach = A · (1 − e^(−p·e)),
+ *                          p = impressions / audience, e = delivery evenness of the objective.
+ *  3. Frequency fatigue  – CTR and conversion rate decay once average frequency passes ~2.
+ *  4. Learning signal    – ad platforms need ~50 conversions / week to optimise. AI bidding
+ *                          gains scale with that signal (power-law), not a flat bonus.
+ *  5. Uncertainty        – 80 % interval from Poisson noise plus model error.
+ */
+const PLATFORM = {
+  Meta: { cpm: 140, ctr: 1.5, lpv: 0.8, cvr: 0.035, aov: 1480, auction: 0.2 },
+  Google: { cpm: 380, ctr: 3.0, lpv: 0.9, cvr: 0.05, aov: 1950, auction: 0.14 },
+  Omni: { cpm: 230, ctr: 2.2, lpv: 0.86, cvr: 0.046, aov: 1760, auction: 0.17 },
 } as const
 
-const GOAL_PARAMS = {
-  Leads: { ctrDelta: 0.18, cvrMult: 1.0, reachFactor: 0.64, valuePerConv: 460 },
-  Sales: { ctrDelta: -0.14, cvrMult: 0.56, reachFactor: 0.58, valuePerConv: 1650 },
-  Awareness: { ctrDelta: 0.42, cvrMult: 0.24, reachFactor: 0.85, valuePerConv: 180 },
+const GOAL = {
+  Leads: { ctrDelta: 0.15, cvr: 1, evenness: 0.85, value: 460, refCost: 300 },
+  Sales: { ctrDelta: -0.15, cvr: 0.5, evenness: 0.8, value: 0, refCost: 900 },
+  Awareness: { ctrDelta: 0.35, cvr: 0.2, evenness: 1, value: 0, refCost: 0 },
 } as const
 
-export function simulateCampaign({
-  goal,
-  platform,
-  budget,
-  audience,
-  aiOptimized,
-}: CampaignInputs): CampaignMetrics {
-  const model = PLATFORM_MODEL[platform]
-  const goalCfg = GOAL_PARAMS[goal]
-  const safeBudget = Math.max(5000, budget)
-  const safeAudience = Math.max(50000, audience)
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-  const aiCpmBoost = aiOptimized ? 0.91 : 1.0
-  const aiCtrBoost = aiOptimized ? 1.18 : 1.0
-  const aiCvrBoost = aiOptimized ? 1.24 : 1.0
+interface Core extends Omit<CampaignMetrics, 'aiInsight'> {
+  coverage: number
+}
 
-  const effectiveCpm = model.cpm * aiCpmBoost
-  const rawImpressions = (safeBudget / effectiveCpm) * 1000
+function run({ goal, platform, budget, audience, aiOptimized }: CampaignInputs): Core {
+  const plat = PLATFORM[platform]
+  const goalCfg = GOAL[goal]
+  const spend = Math.max(5000, budget)
+  const pool = Math.max(50000, audience)
+  const deliverable = pool * 0.92
 
-  // Saturation & diminishing returns curve based on budget-to-audience pressure
-  const pressure = rawImpressions / safeAudience
-  const saturationRatio = Math.min(0.95, 1 - Math.exp(-pressure * 0.65))
-  const fatiguePenalty = 1 / (1 + Math.pow(Math.max(0, pressure - 1.4), 1.35) * 0.22)
+  // 1. Auction pressure -> effective CPM
+  const spendPressure = 1 + plat.auction * Math.log(1 + spend / 50000)
+  const scarcity = 1 + 0.22 * Math.max(0, Math.log(400000 / pool))
+  const cpm = plat.cpm * spendPressure * scarcity * (aiOptimized ? 0.93 : 1)
+  const impressions = (spend / cpm) * 1000
 
-  const reach = Math.round(Math.min(safeAudience * 0.92, rawImpressions * goalCfg.reachFactor * (1 - saturationRatio * 0.25)))
-  const frequency = Number((rawImpressions / Math.max(1, reach)).toFixed(2))
+  // 2. Reach (Poisson random exposure) and frequency
+  const pressure = impressions / deliverable
+  const reach = Math.max(1, deliverable * (1 - Math.exp(-pressure * goalCfg.evenness)))
+  const frequency = impressions / reach
+  const coverage = reach / pool
 
-  const ctr = Math.max(0.35, (model.baseCtr + goalCfg.ctrDelta) * aiCtrBoost * fatiguePenalty)
-  const clicks = Math.round(rawImpressions * (ctr / 100))
-  const landingViews = Math.round(clicks * model.lpvRate)
-  const cpc = clicks > 0 ? safeBudget / clicks : 0
+  // 3. Fatigue
+  const ctrFatigue = 1 / (1 + 0.12 * Math.pow(Math.max(0, frequency - 1.8), 1.2))
+  const cvrFatigue = (1 - 0.3 * coverage * coverage) / (1 + 0.05 * Math.max(0, frequency - 3))
 
-  const effectiveCvr = model.cvr * goalCfg.cvrMult * aiCvrBoost * (0.85 + 0.15 * fatiguePenalty)
-  const leads = Math.max(1, Math.round(landingViews * effectiveCvr))
-  const cpl = leads > 0 ? safeBudget / leads : 0
+  // 4. Learning signal, measured on the un-optimised baseline
+  const baseCtr = Math.max(0.3, (plat.ctr + goalCfg.ctrDelta) * ctrFatigue)
+  const baseCvr = plat.cvr * goalCfg.cvr * cvrFatigue
+  const baseConversions = impressions * (baseCtr / 100) * plat.lpv * baseCvr
+  const weeklyConversions = (baseConversions * 7) / 30
+  const signal = clamp(weeklyConversions / 50, 0, 1)
+  const aiStrength = aiOptimized ? Math.pow(signal, 0.6) : 0
 
-  const revenueBase = goal === 'Sales' ? model.avgOrder : goalCfg.valuePerConv
-  const roas = goal === 'Awareness' ? 0 : Number(((leads * revenueBase) / safeBudget).toFixed(2))
+  const ctr = Math.max(0.3, baseCtr * (1 + 0.08 * aiStrength))
+  const cvr = baseCvr * (1 + 0.18 * aiStrength)
 
-  // AI Efficiency Score (0-100)
-  const freqScore = frequency <= 2.8 ? 35 : Math.max(10, 35 - (frequency - 2.8) * 9)
-  const aiScore = aiOptimized ? 28 : 14
-  const scaleBalance = Math.min(37, (Math.log10(safeAudience / 50000 + 1) * 18) + (fatiguePenalty * 19))
-  const efficiencyScore = Math.round(Math.min(99, Math.max(38, freqScore + aiScore + scaleBalance)))
+  const clicks = impressions * (ctr / 100)
+  const landingViews = clicks * plat.lpv
+  const leadsExact = Math.max(1, landingViews * cvr)
+  const leads = Math.max(1, Math.round(leadsExact))
+  const cpc = clicks > 0 ? spend / clicks : 0
+  const cpl = spend / leadsExact
 
-  const variance = aiOptimized ? 0.11 : 0.18
-  const confidenceLow = Math.max(1, Math.round(leads * (1 - variance)))
-  const confidenceHigh = Math.max(confidenceLow + 1, Math.round(leads * (1 + variance)))
+  const value = goal === 'Sales' ? plat.aov : goalCfg.value
+  const roas = goal === 'Awareness' ? 0 : (leadsExact * value) / spend
 
-  // Generate 14-day AI projected curve
+  // 5. 80 % interval: Poisson noise + model error
+  const modelError = aiOptimized ? 0.07 : 0.12
+  const sd = Math.sqrt(leadsExact + Math.pow(leadsExact * modelError, 2))
+  const confidenceLow = Math.max(1, Math.round(leadsExact - 1.2816 * sd))
+  const confidenceHigh = Math.max(confidenceLow + 1, Math.round(leadsExact + 1.2816 * sd))
+
+  // Efficiency score: cost (40) + frequency health (25) + learning (20) + audience headroom (15)
+  const costRatio = goal === 'Awareness' ? plat.cpm / cpm : goalCfg.refCost / cpl
+  const costScore = (clamp(costRatio, 0, 1.4) / 1.4) * 40
+  const freqScore = 25 * Math.exp(-0.35 * Math.max(0, frequency - 2.5))
+  const learnScore = 15 * signal + (aiOptimized ? 5 * signal : 0)
+  const headroom = 15 * (1 - clamp((coverage - 0.6) / 0.4, 0, 1))
+  const efficiencyScore = Math.round(clamp(costScore + freqScore + learnScore + headroom, 30, 99))
+
+  // 14-day delivery curve: learning ramp x cumulative fatigue x weekday seasonality
+  const tau = aiOptimized ? 2.2 + 3.5 * (1 - signal) : 4.2
+  const season = [1, 1.01, 1.03, 1.04, 1, 0.94, 0.9]
+  const quality = 0.65 + (0.35 * efficiencyScore) / 100
   const curvePoints = Array.from({ length: 14 }, (_, day) => {
-    const learningPhase = Math.min(1, 0.42 + (day / 13) * 0.58)
-    const aiRamp = aiOptimized ? Math.pow(learningPhase, 0.72) : learningPhase * 0.9
-    const wave = Math.sin(day * 0.85) * 0.06
-    const satDrag = saturationRatio > 0.65 ? (day / 13) * 0.12 : 0
-    return Math.max(0.12, Math.min(0.96, 0.22 + aiRamp * 0.66 + wave - satDrag))
+    const learning = 1 - Math.exp(-(day + 1) / tau)
+    const cumulativeFreq = 1 + ((frequency - 1) * (day + 1)) / 14
+    const fatigue = 1 / (1 + 0.1 * Math.pow(Math.max(0, cumulativeFreq - 2), 1.2))
+    return clamp(0.12 + 0.84 * learning * fatigue * season[day % 7] * quality, 0.12, 0.96)
   })
 
-  let aiInsight = 'Balanced budget-to-audience ratio with healthy frequency.'
-  if (frequency > 3.2) {
-    aiInsight = 'High ad frequency detected — expand audience size or rotate creatives to avoid fatigue.'
-  } else if (!aiOptimized) {
-    aiInsight = 'Enable AI Bidding (Advantage+ / PMax) to unlock an estimated +18–24% conversion efficiency.'
-  } else if (platform === 'Omni') {
-    aiInsight = 'Omni-channel mix captures high-intent Search while retargeting across Meta feeds.'
-  } else if (safeBudget >= 150000 && safeAudience < 300000) {
-    aiInsight = 'Budget is outpacing audience pool — broaden targeting to sustain marginal CPA.'
-  }
-
   return {
-    reach,
-    clicks,
-    landingViews,
+    reach: Math.round(reach),
+    clicks: Math.round(clicks),
+    landingViews: Math.round(landingViews),
     ctr: Number(ctr.toFixed(2)),
     cpc: Number(cpc.toFixed(2)),
+    cpm: Number(cpm.toFixed(0)),
     cpl: Number(cpl.toFixed(0)),
     leads,
-    roas,
-    impressions: Math.round(rawImpressions),
-    frequency,
-    saturationPct: Math.round(saturationRatio * 100),
+    roas: Number(roas.toFixed(2)),
+    impressions: Math.round(impressions),
+    frequency: Number(frequency.toFixed(2)),
+    saturationPct: Math.round(clamp(coverage, 0, 1) * 100),
+    learningPct: Math.round(signal * 100),
+    weeklyConversions: Math.round(weeklyConversions),
     efficiencyScore,
     confidenceLow,
     confidenceHigh,
-    aiInsight,
     curvePoints,
+    coverage,
   }
+}
+
+export function simulateCampaign(inputs: CampaignInputs): CampaignMetrics {
+  const { coverage, ...core } = run(inputs)
+  const { goal, platform, aiOptimized, budget, audience } = inputs
+
+  let aiInsight = 'Balanced budget-to-audience ratio with healthy frequency.'
+  if (core.frequency > 3.5) {
+    aiInsight = `Average frequency is ${core.frequency.toFixed(1)}x — widen the audience or rotate creatives before fatigue cuts CTR.`
+  } else if (core.learningPct < 60 && goal !== 'Awareness') {
+    aiInsight = `About ${core.weeklyConversions} conversions a week — below the ~50 platforms need to learn. Raise budget or optimise for an earlier funnel event.`
+  } else if (!aiOptimized) {
+    const withAi = run({ ...inputs, aiOptimized: true })
+    const lift = Math.round((withAi.leads / Math.max(1, core.leads) - 1) * 100)
+    aiInsight = lift > 0
+      ? `Switching on AI bidding (Advantage+ / PMax) adds roughly ${lift}% more ${goal === 'Sales' ? 'conversions' : 'leads'} in this model.`
+      : 'AI bidding adds little at this volume — build conversion data first.'
+  } else if (coverage > 0.75) {
+    aiInsight = `This spend reaches ${Math.round(coverage * 100)}% of the pool — the audience is nearly exhausted. Widen targeting to keep CPA stable.`
+  } else if (budget >= 150000 && audience < 300000) {
+    aiInsight = 'Budget is outpacing the audience pool — broaden targeting to sustain marginal CPA.'
+  } else if (platform === 'Omni') {
+    aiInsight = 'The omni mix captures high-intent Search demand while retargeting across Meta feeds.'
+  }
+
+  return { ...core, aiInsight }
 }
