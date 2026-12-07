@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -5216,7 +5216,7 @@ html.custom-cursor-active * { cursor: none !important; }
 .nav__toggle:hover { background: rgba(41,192,238,.1); }
 @media (max-width: 900px) {
   .nav { top: 10px; }
-  .nav__inner { min-height: 62px; padding: .4rem .45rem .4rem .6rem; gap: .5rem; }
+  .nav__inner { min-height: 62px; padding: .4rem .45rem .4rem .6rem; gap: .5rem; justify-content: space-between; }
   .nav--scrolled .nav__inner { min-height: 58px; }
   .nav__links { display: none !important; }
   .nav__toggle { display: inline-flex; margin-left: 0; }
@@ -5841,7 +5841,8 @@ body.menu-open .assistant-widget { display: none; }
 }
 
 .nav--hidden {
-  transform: translateY(calc(-100% - 20px));
+  -webkit-transform: translate3d(0, calc(-100% - 24px), 0);
+  transform: translate3d(0, calc(-100% - 24px), 0);
   opacity: 0;
   pointer-events: none;
 }

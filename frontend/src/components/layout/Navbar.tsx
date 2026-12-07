@@ -15,18 +15,35 @@ export function Navbar() {
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const lastScrollY = useRef(0)
+  const anchorY = useRef(0)
+  const lastDir = useRef<'up' | 'down' | null>(null)
 
   useEffect(() => {
-    lastScrollY.current = window.scrollY
+    const startY = Math.max(0, window.scrollY)
+    lastScrollY.current = startY
+    anchorY.current = startY
+
     const onScroll = () => {
-      const y = window.scrollY
+      const y = Math.max(0, window.scrollY)
       setScrolled(y > 24)
+
       if (open || y <= 80) {
         setHidden(false)
-      } else {
-        const delta = y - lastScrollY.current
-        if (delta > 6) setHidden(true)
-        else if (delta < -4) setHidden(false)
+        anchorY.current = y
+        lastDir.current = null
+      } else if (y !== lastScrollY.current) {
+        const dir = y > lastScrollY.current ? 'down' : 'up'
+        if (dir !== lastDir.current) {
+          lastDir.current = dir
+          anchorY.current = lastScrollY.current
+        }
+        if (dir === 'down' && y - anchorY.current > 12) {
+          setHidden(true)
+          anchorY.current = y
+        } else if (dir === 'up' && anchorY.current - y > 8) {
+          setHidden(false)
+          anchorY.current = y
+        }
       }
       lastScrollY.current = y
     }
