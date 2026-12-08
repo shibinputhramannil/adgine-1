@@ -109,7 +109,17 @@ export function Enquiry() {
             </ul>
           </div>
 
-          <div className="enquiry-form glass" data-reveal="right">
+          <div
+            className="enquiry-form enquiry-form--modern glass"
+            data-reveal="right"
+            onPointerMove={(event) => {
+              const bounds = event.currentTarget.getBoundingClientRect()
+              const x = ((event.clientX - bounds.left) / bounds.width) * 100
+              const y = ((event.clientY - bounds.top) / bounds.height) * 100
+              event.currentTarget.style.setProperty('--mx', `${x}%`)
+              event.currentTarget.style.setProperty('--my', `${y}%`)
+            }}
+          >
             {status === 'success' ? (
               <div className="form-success" role="status" aria-live="polite">
                 <span className="form-success__ring">
@@ -133,6 +143,13 @@ export function Enquiry() {
               </div>
             ) : (
               <form onSubmit={onSubmit} noValidate>
+                <div className="enquiry-form__head">
+                  <span className="enquiry-form__pill">
+                    <span className="enquiry-form__dot" aria-hidden="true" />
+                    1-on-1 Counselling
+                  </span>
+                  <span className="enquiry-form__eta">Callback within 24 hrs</span>
+                </div>
                 <div className="form-grid">
                   <div className="form-field">
                     <label htmlFor="name">
@@ -271,8 +288,8 @@ export function Enquiry() {
                   </p>
                 )}
 
-                <div style={{ marginTop: '1.1rem' }}>
-                  <button className="btn btn--primary" type="submit" disabled={status === 'submitting'}>
+                <div className="enquiry-form__submit">
+                  <button className="btn btn--primary enquiry-submit-btn" type="submit" disabled={status === 'submitting'}>
                     {status === 'submitting' ? 'Sending…' : 'Request a call'}
                     <span className="btn__icon" aria-hidden="true">
                       <Phone size={16} />
