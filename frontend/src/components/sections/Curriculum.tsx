@@ -3,24 +3,12 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import {
-  BarChart3,
-  Bot,
-  Compass,
-  Globe,
-  Megaphone,
-  Palette,
-  Plus,
-  Search,
-  Share2,
-  Sparkles,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { modules as fallbackModules, type CourseModule } from '../../content/modules'
 import { useModules } from '../../lib/api'
 import { Close } from '../ui/Icon'
 import { AnimatedHeading } from '../ui/AnimatedHeading'
+import { ModuleCover } from '../ui/ModuleCover'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -46,23 +34,6 @@ function getModuleCategory(order: number): Exclude<CategoryKey, 'all'> {
   return 'ai-auto'
 }
 
-const MODULE_ICONS = [
-  Compass,
-  TrendingUp,
-  Megaphone,
-  Palette,
-  Globe,
-  Search,
-  BarChart3,
-  Share2,
-  Megaphone,
-  BarChart3,
-  Bot,
-  TrendingUp,
-  Sparkles,
-  Bot,
-]
-
 const CATEGORY_LABELS: Record<Exclude<CategoryKey, 'all'>, string> = {
   strategy: 'Strategy & branding',
   'design-web': 'Design & web',
@@ -86,18 +57,11 @@ function CatalogueModuleCard({
   duplicate?: boolean
   onSelect: (module: CourseModule) => void
 }) {
-  const Icon: LucideIcon = MODULE_ICONS[(module.order - 1) % MODULE_ICONS.length] ?? Compass
   const category = getModuleCategory(module.order)
   const topics = module.topics.slice(0, 3)
   const content = carouselMode ? (
     <>
-      <div className="catalogue-card__top">
-        <span className="catalogue-card__index">
-          <span className="catalogue-card__number">{String(module.order).padStart(2, '0')}</span>
-        </span>
-        <span className="catalogue-card__track">{CATEGORY_LABELS[category]}</span>
-      </div>
-      <span className="course-carousel-card__icon" aria-hidden="true"><Icon size={25} strokeWidth={1.8} /></span>
+      <ModuleCover slug={module.slug} order={module.order} label={CATEGORY_LABELS[category]} />
       <h3 className="catalogue-card__title">{module.title}</h3>
       <ul className="course-carousel-card__topics">
         {topics.map((topic) => <li key={topic}>{topic}</li>)}
@@ -109,13 +73,7 @@ function CatalogueModuleCard({
     </>
   ) : (
     <>
-      <div className="catalogue-card__top">
-        <span className="catalogue-card__index">
-          <span className="catalogue-card__number">{String(module.order).padStart(2, '0')}</span>
-          <span className="catalogue-card__track">{CATEGORY_LABELS[category]}</span>
-        </span>
-        <span className="catalogue-card__icon" aria-hidden="true"><Icon size={18} /></span>
-      </div>
+      <ModuleCover slug={module.slug} order={module.order} label={CATEGORY_LABELS[category]} />
       <h3 className="catalogue-card__title">{module.title}</h3>
       <p className="catalogue-card__summary">{module.summary}</p>
       <div className="catalogue-card__foot">
