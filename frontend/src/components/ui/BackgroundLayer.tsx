@@ -6,6 +6,7 @@ export function BackgroundLayer() {
       <div className="ambient-bg__orb ambient-bg__orb--cyan" />
       <div className="ambient-bg__orb ambient-bg__orb--indigo" />
       <div className="ambient-bg__orb ambient-bg__orb--blue" />
+      <div className="ambient-bg__grain" />
 
       <div className="ambient-bg__icon ambient-bg__icon--meta">
         <MetaAdsIcon size={250} />

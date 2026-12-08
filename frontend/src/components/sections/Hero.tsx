@@ -60,9 +60,20 @@ const toolColors: Record<string, string> = {
 
 export function Hero() {
   return (
-    <section className="hero" id="top">
+    <section
+      className="hero"
+      id="top"
+      onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect()
+        const x = ((event.clientX - bounds.left) / bounds.width) * 100
+        const y = ((event.clientY - bounds.top) / bounds.height) * 100
+        event.currentTarget.style.setProperty('--hero-mx', `${x}%`)
+        event.currentTarget.style.setProperty('--hero-my', `${y}%`)
+      }}
+    >
       <div className="hero__background-image" aria-hidden="true" />
       <div className="hero__background-shade" aria-hidden="true" />
+      <div className="hero__spotlight" aria-hidden="true" />
       <div className="container">
         <div className="hero__grid">
           <motion.div
