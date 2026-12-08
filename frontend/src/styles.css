@@ -6620,3 +6620,41 @@ body.menu-open .assistant-widget { display: none; }
     transform: scale(1.01);
   }
 }
+
+/* Curriculum mobile overflow/sticky fix + cross-device polish */
+.curriculum-section {
+  overflow-x: clip;
+}
+
+section[id],
+.section[id] {
+  scroll-margin-top: 104px;
+}
+
+.footer__bottom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .catalogue-toolbar {
+    position: static;
+    top: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .course-carousel__viewport {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .segmented--dark button {
+    font-size: 0.72rem;
+    padding-inline: 0.45rem;
+    white-space: nowrap;
+  }
+}
